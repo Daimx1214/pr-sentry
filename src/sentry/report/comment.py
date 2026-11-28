@@ -22,7 +22,8 @@ def render(run_id: str, sha: str, label_key: str, reasons: list[str],
            review, tests: dict | None, findings: list[dict],
            diagnosis: str | None, issue_number: int | None,
            tokens: int, duration_s: float, partial_review: bool = False,
-          commit_status: str | None = None) -> str:
+          commit_status: str | None = None,
+          trivial_note: dict | None = None) -> str:
     label_name = LABELS[label_key][0].split(":", 1)[1]
     why = "; ".join(reasons) if reasons else "see details below"
     out: list[str] = [marker(run_id, sha),
@@ -79,6 +80,26 @@ def render(run_id: str, sha: str, label_key: str, reasons: list[str],
             if f.get("evidence"):
                 out.append(f"```\n{redact(f['evidence'])}\n```")
 
+    # --- trivial fixes (F22) ---
+    if trivial_note:
+        out.append("\n### Trivial fixes")
+        if trivial_note.get("applied_commit"):
+            files_txt = ", ".join(f"`{p}`" for p in trivial_note.get("applied_files", []))
+            out.append(
+                f"Whitespace-only fixes were applied in commit "
+                f"`{trivial_note['applied_commit'][:12]}` ({files_txt}): "
+                f"{trivial_note['detail']}. No code was changed — trailing "
+                "whitespace, line endings and the final newline only. The "
+                f"review above was made against the previous head "
+                f"`{str(trivial_note.get('old_sha', ''))[:12]}`.")
+        else:
+            out.append(
+                f"{trivial_note['count']} trivial whitespace fix(es) are "
+                f"available ({trivial_note['detail']}). PR Sentry did not "
+                "apply them: auto-fix is off unless the repo config enables "
+                "it (`autofix.enabled: true` and `autofix_push` in "
+                "`actions.allow`).")
+
     # --- unknowns ---
     out.append("\n### Not checked / unknowns")
     unknowns = list(review.unknowns) if review else []
@@ -91,9 +112,15 @@ def render(run_id: str, sha: str, label_key: str, reasons: list[str],
 
     confidence = f"{review.confidence:.2f}" if review else "n/a"
     status_part = f" | commit status: {commit_status} (PR Sentry)" if commit_status else ""
+    if trivial_note and trivial_note.get("applied_commit"):
+        powers = ("This agent cannot merge, close or delete; its only push "
+                  "is a whitespace-only auto-fix commit on the PR's own "
+                  "branch, and only when the repo config explicitly enables it. ")
+    else:
+        powers = "This agent cannot merge, push or delete. "
     out.append(
         f"\n<sub>Automated first response by PR Sentry. \"safe\" never means approved. "
-        f"This agent cannot merge, push or delete. "
+        f"{powers}"
         f"Trace: traces/{run_id}.md | confidence {confidence} | "
         f"{tokens / 1000:.1f}k tokens | {duration_s:.0f}s{status_part}</sub>"
     )

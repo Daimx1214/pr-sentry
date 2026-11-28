@@ -17,6 +17,8 @@ class FileChange:
     added: list = field(default_factory=list)    # [(lineno, text)]
     removed: list = field(default_factory=list)  # [(lineno, text)]
     binary: bool = False
+    crlf: bool = False              # content lines arrived with CRLF endings (F22)
+    no_final_newline: bool = False  # "\ No newline at end of file" seen (F22)
 
     @property
     def additions(self) -> int:
@@ -37,7 +39,14 @@ def parse_diff(diff_text: str) -> list[FileChange]:
     old_line = 0
     if not diff_text:
         return files
-    for raw in diff_text.splitlines():
+    for raw0 in diff_text.split("\n"):
+        # A trailing \r means the underlying file uses CRLF line endings.
+        # Record it (F22 detection) and strip it so line texts stay clean.
+        raw = raw0
+        if raw.endswith("\r"):
+            raw = raw[:-1]
+            if current is not None:
+                current.crlf = True
         if raw.startswith("diff --git "):
             m = re.match(r"diff --git a/(.*?) b/(.*)$", raw)
             current = FileChange(path=m.group(2) if m else "unknown",
@@ -74,6 +83,8 @@ def parse_diff(diff_text: str) -> list[FileChange]:
                 current.removed.append((old_line, raw[1:]))
                 old_line += 1
             elif raw.startswith("\\"):
+                if "No newline at end of file" in raw:
+                    current.no_final_newline = True
                 continue
             else:
                 new_line += 1

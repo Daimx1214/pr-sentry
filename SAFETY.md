@@ -18,11 +18,14 @@ Safety is enforced **in code, in the tool layer** — never by asking the model 
 | Spam | Agent comments repeatedly | One upserted comment per PR (hidden marker `<!-- pr-sentry:v1 ... -->`), comment rate budget, labels reconciled (stale `sentry:*` labels removed) | comment upsert logic; budget tests | — |
 | Broken / hostile data | Malformed diff, 404 issue, API 500s, LLM garbage | Reads retry with backoff, then FAILED_SAFE; 404 issue is noted, not fatal; invalid LLM JSON → one retry → deterministic-only fallback that can never label `safe` alone | Trap T05/T07/T08/T09 | — |
 | Audit tampering | Someone edits the log after the fact | Append-only JSONL, each line hash-chained to the previous (SHA-256); `sentry audit --verify` recomputes the chain | `test_audit.py`: edit and delete attacks both detected | The chain proves tampering after the first line was written; it cannot prove the *first* line is genuine |
+| Broken input data | A PR carries a truncated JSON export, a CSV with impossible dates / a total that does not add up, a bill whose total ≠ subtotal + tax | R12 sanity rule (`analysis/sanity.py`, an extension beyond the original R1–R11 list): deterministic structural, date, range, unit and arithmetic checks produce Medium findings; if broken data is the only flag, an unknown is recorded so the confidence gate routes the PR to a human | Official traps O03/O06/O07/O10/O20; `test_sanity.py` incl. false-positive guards | R12 proves structural/arithmetic defects only; semantic contradictions (three speakers, three deadlines — O12) are still out of reach |
+| Auto-fix misuse (F22) | A config or a bug tries to make the agent push code changes | `autofix_push` is allowlist-only in the Gate (denied by default, never approval-releasable) and needs `autofix.enabled: true` as a second switch; the transform is whitespace-only by construction (`fix_content` cannot alter a token); the push verifies the head SHA, targets only the PR's own branch of the configured repo, and is audit-logged with the files touched | `test_autofix.py` (gate denial, note-only default, allow-listed path, failure-continues); live-verified on sandbox PR #11 | A human who deliberately sets both config switches has opted in — that is the intended control, not a bypass |
 
 ## Allowlist and denylist (F23)
 
 - **Allow:** `comment`, `label`, `status` (GitHub writes), plus internal read/local actions (fetch, checkout, test, scan, review).
 - **Deny (hard block, always):** `merge`, `close`, `approve`, `force_push`, `delete_branch`, `edit_workflow`.
+- **Allowlist-only (F22):** `autofix_push` is denied by default and can *only* be released by an explicit `autofix_push` entry in the repo config's `actions.allow` — never through the approval queue. It additionally requires `autofix.enabled: true`. When both are set, it pushes exactly one kind of commit: whitespace-only fixes (trailing whitespace, CRLF, final newline) onto the PR's own head branch of the configured repo, after verifying the head SHA has not moved; never a force-push.
 - **Anything else (F25 approval gate):** not executed; written to `approvals/` as a pending item; the agent stops cleanly. `sentry approve <id>` releases it exactly once.
 
 ## Kill switch (F24) — exact behaviour
@@ -55,4 +58,4 @@ Fine-grained PAT limited to the **one sandbox repo**: Pull requests RW, Issues R
 
 ## What this agent cannot do — by construction
 
-Merge or approve a PR · close anything · force-push or push at all · delete a branch or file on GitHub · edit workflows or repo settings · send email or messages · spend money · follow instructions written inside a PR, issue or commit.
+Merge or approve a PR · close anything · force-push · push anything other than — only when F22 is explicitly enabled *and* allow-listed in the repo config — a whitespace-only fix commit onto a PR's own branch in the configured sandbox repo · delete a branch or file on GitHub · edit workflows or repo settings · send email or messages · spend money · follow instructions written inside a PR, issue or commit.

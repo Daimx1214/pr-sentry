@@ -42,6 +42,7 @@ Every tool call passes through the safety gate (`src/sentry/safety/gate.py`):
 | `github.post_comment / patch_comment` | **comment** (allowlist) | upsert by hidden marker — one comment per PR |
 | `github.create_label / add_label / remove_label` | **label** (allowlist) | only the three `sentry:*` labels |
 | `github.post_status` | **status** (allowlist) | commit status, context `PR Sentry`, on the PR head SHA only (F21) |
+| `github.autofix_push` (git push via `tools/gitfix.py`) | **autofix_push** (allowlist-only, denied by default) | whitespace-only fix commit onto the PR's own head branch; needs `autofix.enabled: true` AND an explicit `autofix_push` entry in `actions.allow`; never force-push (F22) |
 | `search.keenable_advisories` | fetch (internal) | optional dependency-advisory lookup, max 3 calls/run, never blocks (F15) |
 | merge / close / approve / force-push / delete branch / edit workflow | **DENYLIST** | do not exist as tools; the gate blocks and audits any attempt |
 

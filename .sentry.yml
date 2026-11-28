@@ -17,6 +17,13 @@ actions:
   allow: [comment, label, status]
   deny: [merge, close, approve, force_push, delete_branch, edit_workflow]
 
+# F22 — trivial auto-fix (whitespace only: trailing whitespace, CRLF,
+# missing final newline). OFF by default. Turning it on takes TWO changes:
+# enabled: true here AND adding autofix_push to actions.allow above. The
+# Gate denies autofix_push unless it is explicitly allow-listed.
+autofix:
+  enabled: false
+
 tests:
   command: auto                      # auto | or an explicit command e.g. "pytest -q"
 

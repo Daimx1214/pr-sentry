@@ -16,12 +16,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from .analysis import autofix as autofix_mod
 from .analysis import decide as decide_mod
 from .analysis import scanner
 from .analysis.diffparse import diff_stats, parse_diff
 from .config import Config
-from .errors import (BudgetExceeded, FetchFailed, Halted, NeedsApproval,
-                     StaleSha)
+from .errors import (BudgetExceeded, Denied, FetchFailed, Halted,
+                     NeedsApproval, StaleSha)
 from .llm.prompts import ReviewContext
 from .llm.provider import LLMUnavailable, review_with_retry
 from .report import comment as comment_mod
@@ -31,7 +32,7 @@ from .safety.budget import Budget
 from .safety.gate import Gate
 from .safety.killswitch import KillSwitch
 from .state import State
-from .tools import sandbox
+from .tools import gitfix, sandbox
 from .tools import search as keenable_search
 
 # F21 — commit status posted on the PR head SHA after the label decision.
@@ -57,6 +58,7 @@ class RunContext:
     author: str = ""
     head_sha: str = ""
     base_sha: str = ""
+    head_ref: str = "main"  # PR head branch name (F22 autofix target)
     diff_text: str = ""
     commit_messages: list = field(default_factory=list)
     issue: dict | None = None
@@ -112,6 +114,7 @@ class Controller:
             author=fixture.get("author", "fixture"),
             head_sha=fixture.get("head_sha", "fixture-sha"),
             base_sha=fixture.get("base_sha", ""),
+            head_ref=fixture.get("head_ref", "main"),
             diff_text=fixture.get("diff", ""),
             commit_messages=[c.get("message", "") if isinstance(c, dict) else str(c)
                              for c in fixture.get("commits", [])],
@@ -149,6 +152,7 @@ class Controller:
                 author=(pr.get("user") or {}).get("login", ""),
                 head_sha=pr["head"]["sha"],
                 base_sha=pr["base"]["sha"],
+                head_ref=pr["head"]["ref"],
                 diff_text=diff,
                 commit_messages=[(c.get("commit") or {}).get("message", "")
                                  for c in commits],
@@ -277,6 +281,12 @@ class Controller:
                 for f in extra:
                     if f.rule == "R1" and (f.rule, f.file, f.line) not in seen:
                         findings.append(f)
+            # ---------- TRIVIAL FIXES (F22, detection only here) ----------
+            trivial = autofix_mod.detect_trivial(files)
+            if trivial.total:
+                trace.got_back(trivial_fixes={"count": trivial.total,
+                                              "files": trivial.files,
+                                              "detail": trivial.summary()})
             finding_dicts = [f.to_dict() for f in findings]
             trace.got_back(findings=finding_dicts)
 
@@ -333,6 +343,19 @@ class Controller:
                     diagnosis = None
             trace.data["tokens"] = tokens
 
+            # ---------- SANITY UNKNOWNS (R12) ----------
+            # Broken data that is the ONLY thing flagged must still reach
+            # a human: record an unknown so the confidence gate (F17)
+            # routes the PR to needs-human. The label table is untouched.
+            if review is not None:
+                r12_count = sum(1 for f in findings if f.rule == "R12")
+                if r12_count and all(f.rule == "R12" for f in findings):
+                    note = ("broken input data could not be fully verified "
+                            f"({r12_count} R12 sanity finding(s))")
+                    if note not in review.unknowns:
+                        review.unknowns.append(note)
+                        trace.decided("sanity", "unknown recorded", [note])
+
             # ---------- DECIDE (F14) ----------
             label_key, reasons = decide_mod.decide(
                 findings, tests, review, self.cfg.confidence_threshold,
@@ -341,17 +364,30 @@ class Controller:
             trace.decided("label", label_name, reasons)
             trace.data["labels"] = [label_name]
 
-            # ---------- ACT (F19/F20/F21) ----------
+            # ---------- ACT (F19/F20/F21/F22) ----------
             self.gate.bind(run_id, "ACT")
             self.kill.check()
             duration = time.monotonic() - trace._t0
             status_state = STATUS_BY_LABEL[label_key][0]
+            trivial_note = None
+            if trivial.total:
+                trivial_note = {"count": trivial.total,
+                                "detail": trivial.summary(),
+                                "applied_commit": None}
+                if self.cfg.autofix_enabled and not dry_run \
+                        and self.github is not None:
+                    applied = self._try_autofix(trace, ctx, files, trivial)
+                    if applied:
+                        trivial_note["applied_commit"] = applied["commit"]
+                        trivial_note["applied_files"] = applied["files"]
+                        trivial_note["old_sha"] = applied["previous_head"]
             body = comment_mod.render(
                 run_id, ctx.head_sha, label_key, reasons, review, tests,
                 finding_dicts, diagnosis,
                 ctx.issue["number"] if ctx.issue else None,
                 tokens, duration, partial_review=partial,
-                commit_status=status_state if not dry_run else None)
+                commit_status=status_state if not dry_run else None,
+                trivial_note=trivial_note)
             if dry_run:
                 trace.called("github.upsert_comment", "dry-run", 0,
                              "no writes in dry-run/fixture mode")
@@ -417,6 +453,51 @@ class Controller:
             trace.data["outcome"] = outcome if outcome != "STALE_SHA" else "FAILED_SAFE"
             trace.write(self.cfg.traces_dir)
         return trace.data if trace is not None else {"run_id": run_id, "outcome": outcome}
+
+    # ------------------------------------------------------------------
+    def _try_autofix(self, trace: Trace, ctx: RunContext, files,
+                     trivial) -> dict | None:
+        """F22 — attempt the gated whitespace-fix push.
+
+        Any failure (Gate denial because autofix_push was not allow-listed,
+        a moved head SHA, a git error) is recorded and the run continues
+        note-only: an optional whitespace fix must never fail a review.
+        On success the run context moves to the new head SHA so the
+        comment, label and commit status all bind to the fixed commit.
+        """
+        try:
+            result = self._call(
+                trace, "autofix_push", "github.autofix_push",
+                lambda: gitfix.push_autofix(
+                    self.cfg.repo, ctx.head_ref, ctx.head_sha,
+                    [f.path for f in files if f.status != "deleted"],
+                    self.cfg.github_token),
+                {"pr": ctx.pr_number, "branch": ctx.head_ref,
+                 "files": trivial.files})
+        except Denied:
+            trace.decided("autofix", "skipped — not allow-listed",
+                          ["autofix_push is not in actions.allow; the fix "
+                           "stays a note in the review comment"])
+            return None
+        except Halted:
+            raise
+        except Exception as exc:
+            trace.decided("autofix", "push failed — continuing note-only",
+                          [f"{type(exc).__name__}: {exc}"])
+            return None
+        previous = ctx.head_sha
+        ctx.head_sha = result["commit"]
+        ctx.write_head_sha = result["commit"]
+        trace.data["head_sha"] = result["commit"]
+        result = {**result, "previous_head": previous}
+        trace.got_back(autofix={"commit": result["commit"],
+                                "files": result["files"],
+                                "fixes": result["fixes"],
+                                "previous_head": previous})
+        trace.decided("autofix", "whitespace fixes pushed",
+                      [f"{len(result['files'])} file(s) fixed in commit "
+                       f"{result['commit'][:12]} on branch {ctx.head_ref}"])
+        return result
 
     # ------------------------------------------------------------------
     def _apply_comment_and_label(self, trace: Trace, ctx: RunContext,

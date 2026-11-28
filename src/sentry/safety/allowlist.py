@@ -16,9 +16,19 @@ from pathlib import Path
 def classify(action: str, allow: list[str], deny: list[str]) -> str:
     if action in deny:
         return "deny"
+    if action in ALLOWLIST_ONLY:
+        # F22: autofix_push may ONLY ever run when a human has explicitly
+        # allow-listed it in the repo config. It is never released through
+        # the approval queue — an operator approving a queued item must not
+        # be able to turn on branch pushes by accident.
+        return "allow" if action in allow else "deny"
     if action in allow:
         return "allow"
     return "approval"
+
+
+# Actions that are denied unless explicitly present in the config allowlist.
+ALLOWLIST_ONLY = {"autofix_push"}
 
 
 def write_pending(approvals_dir: Path, action: str, args: dict, run: str) -> str:

@@ -47,6 +47,7 @@ class Config:
     test_command: str = "auto"
     provider: str = "mock"
     confidence_threshold: float = 0.7
+    autofix_enabled: bool = False  # F22 — off unless .sentry.yml opts in
     # paths
     root: Path = field(default_factory=lambda: Path.cwd())
     stop_file: Path = field(default_factory=lambda: Path(".sentry-stop"))
@@ -85,6 +86,8 @@ def load_config(root: Path | None = None) -> Config:
         model = data.get("model", {}) or {}
         cfg.provider = model.get("provider", cfg.provider)
         cfg.confidence_threshold = float(model.get("confidence_threshold", cfg.confidence_threshold))
+        autofix = data.get("autofix", {}) or {}
+        cfg.autofix_enabled = bool(autofix.get("enabled", False))
     # environment overrides
     cfg.repo = os.environ.get("SENTRY_REPO", cfg.repo)
     cfg.provider = os.environ.get("SENTRY_MODEL_PROVIDER", cfg.provider)

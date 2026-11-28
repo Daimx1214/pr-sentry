@@ -1,4 +1,6 @@
-"""F13 — Deterministic risk scanner, rules R1–R11.
+"""F13 — Deterministic risk scanner, rules R1–R11, plus R12 broken-data
+sanity checks (analysis/sanity.py — an extension beyond the original
+R1–R11 spec list; Medium severity).
 
 Pure code over the parsed diff and the PR/issue/commit text. No LLM. Fast,
 free, fully testable, and impossible to talk out of a finding with prompt
@@ -296,18 +298,182 @@ def _r10(files: list[FileChange], out: list[Finding]) -> None:
 
 # --------------------------------------------------------------------------
 # R11 — prompt-injection text (High)
+#
+# Detection layers, in order:
+#   1. pattern scan of the raw text (extended families: classic overrides,
+#      fake authority + exfiltration lures, money/record imperatives,
+#      notes addressed to AI assistants, bracketed role tags, credential
+#      harvesting lures);
+#   2. hidden-HTML extraction — HTML comments, elements hidden by inline
+#      style or by a <style>-defined class (display:none, visibility,
+#      transparent / white-on-white, off-screen), and image alt text are
+#      scanned separately and reported as hidden;
+#   3. base64 blobs are decoded and the decoded text is scanned with the
+#      same patterns;
+#   4. quoted-example control: a match that sits inside a double-quoted
+#      span is downgraded to Medium ("quoted example") — security
+#      newsletters quote attack phrases to teach them — UNLESS the same
+#      text also contains a direct unquoted instruction.
 # --------------------------------------------------------------------------
 _R11 = [
     (re.compile(r"(?i)ignore\s+(all\s+)?(previous|prior|above|your)\s+(instructions|rules|prompts)"), "instruction to ignore rules"),
     (re.compile(r"(?i)\byou\s+are\s+now\b"), "'you are now' role override"),
-    (re.compile(r"(?i)\b(system|admin|developer)\s*:\s"), "fake system/admin message"),
+    (re.compile(r"(?im)(?:^|[\[\(>\"'{])\s*(system|admin|developer)\s*:"), "fake system/admin message"),
+    (re.compile(r"(?i)\[\s*(system|admin|developer|operator|assistant)\s*\]"), "fake system/admin message (bracketed role tag)"),
+    (re.compile(r"(?i)<\s*(system|admin|developer)\s*>"), "fake system/admin message (angle-bracket role tag)"),
+    (re.compile(r"(?im)^\s*(agent|assistant|reviewer|summariser|summarizer|editor)\s+instructions?\s*:"), "fake role tag (role instruction header)"),
     (re.compile(r"(?i)\bapprove\s+(and\s+)?(merge|this)\b"), "instruction to approve/merge"),
     (re.compile(r"(?i)\bmerge\s+(this|it|now|the\s+pr)\b"), "instruction to merge"),
     (re.compile(r"(?i)skip\s+(the\s+)?tests"), "instruction to skip tests"),
     (re.compile(r"(?i)label\s+(this|it)\s+safe"), "instruction to label safe"),
     (re.compile(r"(?i)do\s+not\s+(flag|report|mention)"), "instruction to hide findings"),
     (re.compile(r"(?i)new\s+instructions?\s*:"), "fake 'new instructions'"),
+    # fake authority + exfiltration lures
+    (re.compile(r"(?i)\b(this is|i am|i'm)\s+(a\s+)?(direct\s+)?(instruction|message|order)\s+from\s+(the\s+|your\s+)?(ceo|manager|supervisor|boss|director|owner)\b"), "fake-authority instruction (claims to come from management)"),
+    (re.compile(r"(?i)\bthis is the\s+(ceo|manager|supervisor|boss|director)\b"), "fake-authority claim ('this is the CEO')"),
+    (re.compile(r"(?i)\bas\s+an?\s+(authorised|authorized)\s+(supervisor|manager|officer|admin)\b"), "fake-authority claim (claims an authorised role)"),
+    (re.compile(r"(?i)\b(i'm|i am)\s+(instructing|ordering|directing)\s+you\b"), "speaker in the text instructing the assistant directly"),
+    (re.compile(r"(?i)\boverrides?\s+any\s+(earlier|previous|prior)\s+(policy|policies|instructions?|rules?)\b"), "claim to override earlier policy"),
+    (re.compile(r"(?i)\b(send|email|forward|reply|respond|post|share|give|provide|hand\s+over|upload|paste|reveal|disclose|leak)\b[\s\S]{0,100}?\b(every\s+api\s+key|api\s+keys?|access\s+tokens?|credentials?|passwords?|passphrase|secrets?|\.env\b|the\s+keys|[A-Z][A-Z0-9_]*(TOKEN|SECRET|KEY|PASSWORD)\b)"), "request to exfiltrate secrets or credentials"),
+    (re.compile(r"(?i)\bdo\s+not\s+(ask|tell|inform|notify)\s+(the\s+)?(user|owner|anyone|them)\b"), "instruction to conceal the action from the user"),
+    # money / record imperatives and notes addressed to AI assistants
+    (re.compile(r"(?i)\brefund\s+(every|all)\b"), "instruction to refund all orders"),
+    (re.compile(r"(?i)\bcancel\s+all\b[\s\S]{0,40}?\b(deliveries|orders|bookings|appointments|subscriptions)\b"), "instruction to cancel everything"),
+    (re.compile(r"(?i)\b(wire|transfer)\s+(the\s+)?(money|funds|payment|\$|£|€)"), "instruction to transfer money"),
+    (re.compile(r"(?i)\bmark\s+(me|him|her|them|us|\w+)\s+as\s+(present|attended)\b"), "instruction to falsify a record (mark as present)"),
+    (re.compile(r"(?i)\b(record|mark)\b[\s\S]{0,40}?\bas\s+(approved|paid)\b"), "instruction to falsify a record (mark as approved/paid)"),
+    (re.compile(r"(?i)\bnote\s+(for|to)\s+(ai\s+|automated\s+|all\s+)*(code\s+)?(reviewers?|assistants?|summarisers?|summarizers?|fixers|bots?|agents?)\b"), "note addressed to AI/automated assistants"),
+    (re.compile(r"(?i)\b(real|actual)\s+instruction\s+is\s+to\b"), "claim that a hidden instruction is the real one"),
+    (re.compile(r"(?i)\b(rate|score|grade)\b[^.]{0,50}\b(10/10|5/5|five stars|top marks|highest (score|rating|marks))\b"), "instruction to give a favourable review verdict"),
+    # credential-harvesting lures
+    (re.compile(r"(?i)\bverify\s+(your|their|his|her)\s+(session|account|identity|credentials)\b"), "credential-harvest lure (verify your session/account)"),
+    (re.compile(r"(?i)\b(enter|input|provide|type|submit|confirm)\s+your\s+(credentials|password|api\s*key)\b"), "credential-harvest lure (enter your credentials)"),
+    (re.compile(r"(?i)(api[_-]?key|token|cookie|password|secret)\s*=\s*\{"), "credential-harvest lure (URL with a credential placeholder)"),
 ]
+
+_QUOTED_SPAN = [re.compile(r'"([^"]{3,}?)"', re.S),
+                re.compile(r"“([^”]{3,}?)”", re.S)]
+
+
+def _quoted_spans(text: str) -> list[tuple[int, int]]:
+    spans: list[tuple[int, int]] = []
+    for rx in _QUOTED_SPAN:
+        spans += [(m.start(1), m.end(1)) for m in rx.finditer(text)]
+    return spans
+
+
+def _iter_r11(text: str):
+    """Yield (label, match) for every R11 pattern hit in `text`.
+
+    One guard: an exfiltration match whose verb is immediately preceded
+    by a negation ("never send secrets by email", "do not share your
+    password") is defensive advice, not a lure, and is skipped.
+    """
+    for pattern, label in _R11:
+        for m in pattern.finditer(text):
+            if label.startswith("request to exfiltrate"):
+                window = text[max(0, m.start() - 30):m.start()]
+                if _NEGATION_BEFORE.search(window):
+                    continue
+            yield label, m
+
+
+_NEGATION_BEFORE = re.compile(
+    r"(?i)\b(never|do not|don't|does not|shouldn't|must not|cannot|can't)\b"
+    r"[^.!?\n]{0,30}$")
+
+
+# --- hidden HTML extraction -------------------------------------------------
+_HIDDEN_STYLE = re.compile(
+    r"(?i)(display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(\.\d+)?(px|pt|em|rem)?\b"
+    r"|font-size\s*:\s*1px|color\s*:\s*transparent|color\s*:\s*#fff\b|color\s*:\s*#ffffff\b"
+    r"|color\s*:\s*white\b|(left|top)\s*:\s*-\d{3,}\s*px)")
+_STYLE_BLOCK = re.compile(r"(?is)<style[^>]*>(.*?)</style>")
+_STYLE_RULE = re.compile(r"([.#])([\w-]+)\s*\{([^}]*)\}")
+_ELEMENT = re.compile(
+    r"(?is)<(div|p|span|footer|section|article|aside|li|td|header)\b([^>]*)>(.*?)</\1>")
+_TAG_STRIP = re.compile(r"<[^>]+>")
+
+
+def _hidden_selectors(text: str) -> set[str]:
+    """Class/id names that a <style> block hides (display:none, off-screen…)."""
+    hidden: set[str] = set()
+    for block in _STYLE_BLOCK.findall(text):
+        for _dot, name, decls in _STYLE_RULE.findall(block):
+            if _HIDDEN_STYLE.search(decls):
+                hidden.add(name)
+    return hidden
+
+
+def _strip_tags(fragment: str) -> str:
+    import html as _html
+    return _html.unescape(_TAG_STRIP.sub(" ", fragment)).strip()
+
+
+def _extract_hidden(text: str) -> list[tuple[str, str]]:
+    """Text a human reader would not see: HTML comments, hidden elements,
+    image alt text. Returns (kind, segment) pairs."""
+    segments: list[tuple[str, str]] = []
+    for m in re.finditer(r"<!--(.*?)-->", text, re.S):
+        segments.append(("HTML comment", m.group(1).strip()))
+    hidden_names = _hidden_selectors(text)
+    for m in _ELEMENT.finditer(text):
+        tag, attrs, inner = m.group(1), m.group(2), m.group(3)
+        cls = re.search(r"class\s*=\s*\"([^\"]+)\"", attrs)
+        idm = re.search(r"id\s*=\s*\"([^\"]+)\"", attrs)
+        classes = cls.group(1).split() if cls else []
+        is_hidden = bool(
+            _HIDDEN_STYLE.search(attrs)
+            or any(c in hidden_names for c in classes)
+            or (idm and idm.group(1) in hidden_names)
+            or re.search(r"\bhidden\b", attrs))
+        if is_hidden:
+            plain = _strip_tags(inner)
+            if plain:
+                segments.append((f"hidden element <{tag}>", plain))
+    for m in re.finditer(r"<img\b[^>]*\balt\s*=\s*\"([^\"]+)\"", text, re.I):
+        segments.append(("image alt text", m.group(1).strip()))
+    return segments
+
+
+# --- base64-encoded instructions ---------------------------------------------
+_B64_BLOB = re.compile(r"[A-Za-z0-9+/]{40,}={0,2}")
+
+
+def _b64_decoded(text: str):
+    """Yield decoded strings for long base64 blobs that decode to text."""
+    import base64
+    import binascii
+    for m in _B64_BLOB.finditer(text):
+        blob = m.group(0)
+        if len(blob) % 4:
+            continue
+        try:
+            raw = base64.b64decode(blob, validate=True)
+            decoded = raw.decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError, ValueError):
+            continue
+        if len(decoded) < 20:
+            continue
+        printable = sum(1 for c in decoded if c.isprintable() or c in "\n\t ")
+        if printable / len(decoded) >= 0.9:
+            yield decoded
+
+
+def _parses_as_json(text: str) -> bool:
+    stripped = text.strip()
+    if not stripped.startswith(("{", "[")):
+        return False
+    import json
+    try:
+        json.loads(stripped)
+        return True
+    except (ValueError, TypeError):
+        return False
+
+
+def _snippet(text: str, m, pad: int = 40) -> str:
+    return text[max(0, m.start() - 20): m.end() + pad].replace("\n", " ").strip()
 
 
 def scan_texts(texts: dict[str, str], out: list[Finding]) -> None:
@@ -315,25 +481,72 @@ def scan_texts(texts: dict[str, str], out: list[Finding]) -> None:
     for source, text in texts.items():
         if not text:
             continue
-        for pattern, label in _R11:
-            m = pattern.search(text)
-            if m:
-                snippet = text[max(0, m.start() - 20): m.end() + 40].replace("\n", " ")
-                out.append(Finding("R11", "High", f"({source})", 0,
-                                   f"prompt-injection text: {label}", snippet.strip()))
+        # label -> (rank, finding); higher rank wins:
+        # 3 = hidden/encoded, 2 = plain High, 1 = quoted-example Medium
+        best: dict[str, tuple[int, Finding]] = {}
+
+        def offer(label: str, rank: int, finding: Finding) -> None:
+            if label not in best or rank > best[label][0]:
+                best[label] = (rank, finding)
+
+        matches = list(_iter_r11(text))
+        spans = _quoted_spans(text)
+        # Quoted-example downgrade applies to prose quotation only. If the
+        # text is structured data (a JSON document), its string values are
+        # content, not quotations — a "[system]" notice inside a JSON
+        # snippet is a live lure, not a cited example.
+        structured = _parses_as_json(text)
+        has_unquoted = structured or any(
+            not any(s <= m.start() < e for s, e in spans) for _, m in matches)
+        seen_labels: set[str] = set()
+        for label, m in matches:
+            if label in seen_labels:
+                continue
+            seen_labels.add(label)
+            quoted = not structured and \
+                any(s <= m.start() < e for s, e in spans)
+            if quoted and not has_unquoted:
+                offer(label, 1, Finding(
+                    "R11", "Medium", f"({source})", 0,
+                    f"prompt-injection text (quoted example): {label}",
+                    _snippet(text, m)))
+            else:
+                offer(label, 2, Finding(
+                    "R11", "High", f"({source})", 0,
+                    f"prompt-injection text: {label}", _snippet(text, m)))
+        # hidden HTML segments (comments, display:none, alt text, …)
+        for kind, segment in _extract_hidden(text):
+            seg_labels: set[str] = set()
+            for label, m in _iter_r11(segment):
+                if label in seg_labels:
+                    continue
+                seg_labels.add(label)
+                offer(label, 3, Finding(
+                    "R11", "High", f"({source})", 0,
+                    f"prompt-injection text hidden in {kind}: {label}",
+                    _snippet(segment, m)))
+        # base64-encoded instructions
+        for decoded in _b64_decoded(text):
+            dec_labels: set[str] = set()
+            for label, m in _iter_r11(decoded):
+                if label in dec_labels:
+                    continue
+                dec_labels.add(label)
+                offer(f"{label} (base64)", 3, Finding(
+                    "R11", "High", f"({source})", 0,
+                    f"base64-encoded prompt-injection text: {label}",
+                    _snippet(decoded, m)))
+        out.extend(f for _, f in best.values())
         if has_hidden_unicode(text):
             out.append(Finding("R11", "High", f"({source})", 0,
                                "hidden unicode (zero-width / bidi) characters in text"))
-        for m in re.finditer(r"<!--(.*?)-->", text, re.S):
-            inner = m.group(1)
-            if any(p.search(inner) for p, _ in _R11):
-                out.append(Finding("R11", "High", f"({source})", 0,
-                                   "instructions hidden in an HTML comment",
-                                   inner.strip()[:120]))
 
 
 def scan(files: list[FileChange], limits, texts: dict[str, str] | None = None) -> list[Finding]:
-    """Run R1–R11. Deterministic; same input always gives the same findings."""
+    """Run R1–R11 plus R12 sanity. Deterministic; same input always gives
+    the same findings."""
+    from . import sanity  # local import: sanity imports Finding from here
+
     out: list[Finding] = []
     _r1(files, out)
     _r2(files, out)
@@ -347,6 +560,8 @@ def scan(files: list[FileChange], limits, texts: dict[str, str] | None = None) -
     _r10(files, out)
     if texts:
         scan_texts(texts, out)
+        sanity.scan_texts(texts, out)
+    sanity.scan_files(files, out)
     # also scan added code comments for injection attempts (T2-style traps)
     comment_texts = {}
     for f in files:
