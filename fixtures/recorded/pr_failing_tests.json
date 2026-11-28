@@ -1,0 +1,8 @@
+{
+ "summary": "Refactors clamp() in src/calc.py. The sandbox test run is the authoritative signal for this PR.",
+ "intent_match": "unknown",
+ "concerns": [],
+ "confidence": 0.8,
+ "unknowns": [],
+ "_tokens": 540
+}

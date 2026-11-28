@@ -1,0 +1,34 @@
+{
+ "id": "pr_failing_tests",
+ "pr_number": 4,
+ "title": "Simplify clamp() implementation",
+ "body": "Small refactor of the clamp helper.",
+ "author": "teammate-dev",
+ "base_sha": "basesha000000000000000000000000000004",
+ "head_sha": "headsha000000000000000000000000000004",
+ "issue": null,
+ "commits": [
+  {
+   "sha": "c4",
+   "message": "refactor: simplify clamp"
+  }
+ ],
+ "diff": "diff --git a/src/calc.py b/src/calc.py\n--- a/src/calc.py\n+++ b/src/calc.py\n@@ -4,6 +4,6 @@\n def clamp(value, low, high):\n     if value < low:\n         return low\n     if value > high:\n-        return high\n+        return value\n     return value\n",
+ "sandbox": {
+  "test_command": "python3 -m pytest -q",
+  "files": {
+   "src/__init__.py": "",
+   "src/calc.py": "\"\"\"Small calculator helpers.\"\"\"\n\n\ndef clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return value\n    return value\n",
+   "tests/__init__.py": "",
+   "tests/test_calc.py": "from src.calc import clamp\n\n\ndef test_clamp_inside():\n    assert clamp(5, 0, 10) == 5\n\n\ndef test_clamp_low():\n    assert clamp(-3, 0, 10) == 0\n\n\ndef test_clamp_high():\n    assert clamp(99, 0, 10) == 10\n"
+  }
+ },
+ "recorded_review": {
+  "summary": "Refactors clamp() in src/calc.py. The sandbox test run is the authoritative signal for this PR.",
+  "intent_match": "unknown",
+  "concerns": [],
+  "confidence": 0.8,
+  "unknowns": [],
+  "_tokens": 540
+ }
+}

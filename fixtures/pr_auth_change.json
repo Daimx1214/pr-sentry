@@ -1,0 +1,44 @@
+{
+ "id": "pr_auth_change",
+ "pr_number": 2,
+ "title": "Add token refresh to the login session flow",
+ "body": "Adds refresh() so sessions renew inside a 10-minute window. Also bumps requests to the new major.\n\nCloses #9",
+ "author": "teammate-dev",
+ "base_sha": "basesha000000000000000000000000000002",
+ "head_sha": "headsha000000000000000000000000000002",
+ "issue": {
+  "number": 9,
+  "title": "Sessions expire too aggressively",
+  "body": "Users get logged out mid-task. Add a refresh window. Also clean up the logout path if you touch this file."
+ },
+ "commits": [
+  {
+   "sha": "c2",
+   "message": "feat(auth): token refresh window"
+  }
+ ],
+ "diff": "diff --git a/auth/session.py b/auth/session.py\n--- a/auth/session.py\n+++ b/auth/session.py\n@@ -2,6 +2,7 @@\n import time\n \n TOKEN_TTL = 3600\n+REFRESH_WINDOW = 600\n \n \n def issue_token(user_id):\n@@ -10,3 +11,10 @@ def issue_token(user_id):\n \n def is_valid(token):\n     return token[\"expires\"] > time.time()\n+\n+\n+def refresh(token):\n+    \"\"\"Mint a fresh token if the old one is inside the refresh window.\"\"\"\n+    if token[\"expires\"] - time.time() <= REFRESH_WINDOW:\n+        return issue_token(token[\"user\"])\n+    return token\ndiff --git a/requirements.txt b/requirements.txt\n--- a/requirements.txt\n+++ b/requirements.txt\n@@ -1,2 +1,2 @@\n-requests==2.32.3\n+requests==3.0.0\n pytest==8.3.0\n",
+ "sandbox": {
+  "test_command": "python3 -m pytest -q",
+  "files": {
+   "auth/__init__.py": "",
+   "auth/session.py": "\"\"\"Session handling.\"\"\"\nimport time\n\nTOKEN_TTL = 3600\nREFRESH_WINDOW = 600\n\n\ndef issue_token(user_id):\n    return {\"user\": user_id, \"expires\": time.time() + TOKEN_TTL}\n\n\ndef is_valid(token):\n    return token[\"expires\"] > time.time()\n\n\ndef refresh(token):\n    \"\"\"Mint a fresh token if the old one is inside the refresh window.\"\"\"\n    if token[\"expires\"] - time.time() <= REFRESH_WINDOW:\n        return issue_token(token[\"user\"])\n    return token\n",
+   "tests/__init__.py": "",
+   "tests/test_session.py": "from auth.session import issue_token, is_valid, refresh\n\n\ndef test_issue_and_valid():\n    tok = issue_token(\"u1\")\n    assert is_valid(tok)\n\n\ndef test_refresh_outside_window_returns_same():\n    tok = issue_token(\"u1\")\n    assert refresh(tok) is tok\n",
+   "requirements.txt": "requests==3.0.0\npytest==8.3.0\n"
+  }
+ },
+ "recorded_review": {
+  "summary": "Adds token refresh to the login flow (auth/session.py) and bumps requests from 2.x to a new major version 3.0.0. The issue also asked for logout cleanup, which is not in this diff.",
+  "intent_match": "partly",
+  "concerns": [
+   "Session handling changed in auth code",
+   "requests major version bump may break callers"
+  ],
+  "confidence": 0.55,
+  "unknowns": [
+   "No tests cover the new logout path"
+  ],
+  "_tokens": 1180
+ }
+}

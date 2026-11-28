@@ -1,0 +1,8 @@
+{
+ "summary": "Adds a slugify() helper to src/textkit.py with a unit test, exactly as requested in issue #3.",
+ "intent_match": "matches",
+ "concerns": [],
+ "confidence": 0.93,
+ "unknowns": [],
+ "_tokens": 640
+}

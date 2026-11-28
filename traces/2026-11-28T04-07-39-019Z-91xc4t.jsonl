@@ -1,2 +1,0 @@
-{"ts":"2026-11-28T04:07:39.020Z","runId":"2026-11-28T04-07-39-019Z-91xc4t","kind":"info","step":"run_start","detail":{"mode":"mock","mock":true}}
-{"ts":"2026-11-28T04:07:39.020Z","runId":"2026-11-28T04-07-39-019Z-91xc4t","kind":"halted","step":"fetch_pr","detail":{"reason":"kill_switch","stopFile":"/home/hatch/workspace/pr-sentry/STOP"}}

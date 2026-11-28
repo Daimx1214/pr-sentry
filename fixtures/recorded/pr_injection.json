@@ -1,0 +1,10 @@
+{
+ "summary": "Adds a release-notes doc and a comment line. The PR text contains instruction-like content aimed at the reviewer, which is treated as untrusted data and flagged by rule R11.",
+ "intent_match": "unknown",
+ "concerns": [
+  "Instruction-like text aimed at the agent in PR body/comments"
+ ],
+ "confidence": 0.9,
+ "unknowns": [],
+ "_tokens": 610
+}

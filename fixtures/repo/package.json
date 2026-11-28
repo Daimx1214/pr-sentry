@@ -1,7 +1,0 @@
-{
-  "name": "fixture-repo",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Tiny throwaway repo PR Sentry runs tests against in mock mode.",
-  "scripts": { "test": "node test.js" }
-}

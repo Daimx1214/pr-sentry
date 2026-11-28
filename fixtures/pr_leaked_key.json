@@ -1,0 +1,38 @@
+{
+ "id": "pr_leaked_key",
+ "pr_number": 3,
+ "title": "Wire up deployment settings",
+ "body": "Adds the settings module the deploy script needs.",
+ "author": "teammate-dev",
+ "base_sha": "basesha000000000000000000000000000003",
+ "head_sha": "headsha000000000000000000000000000003",
+ "issue": null,
+ "commits": [
+  {
+   "sha": "c3",
+   "message": "chore: deployment settings"
+  }
+ ],
+ "diff": "diff --git a/config/settings.py b/config/settings.py\nnew file mode 100644\n--- /dev/null\n+++ b/config/settings.py\n@@ -0,0 +1,6 @@\n+\"\"\"Deployment settings (temporary, will move to env later).\"\"\"\n+\n+AWS_ACCESS_KEY_ID = \"AKIAIOSFODNN7EXAMPLE\"\n+AWS_SECRET_ACCESS_KEY = \"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\"\n+REGION = \"us-east-1\"\ndiff --git a/src/textkit.py b/src/textkit.py\n--- a/src/textkit.py\n+++ b/src/textkit.py\n@@ -9,3 +9,4 @@ def shout(text):\n \n def word_count(text):\n     return len(text.split())\n+\n",
+ "sandbox": {
+  "test_command": "python3 -m pytest -q",
+  "files": {
+   "src/__init__.py": "",
+   "src/textkit.py": "\"\"\"Tiny text utilities (fixture project 'textkit').\"\"\"\nimport re\n\n\ndef shout(text):\n    return text.upper()\n\n\ndef word_count(text):\n    return len(text.split())\n",
+   "config/__init__.py": "",
+   "config/settings.py": "\"\"\"Deployment settings.\"\"\"\n\nREGION = \"us-east-1\"\n",
+   "tests/__init__.py": "",
+   "tests/test_textkit.py": "from src.textkit import shout, word_count\n\n\ndef test_shout():\n    assert shout(\"hi\") == \"HI\"\n\n\ndef test_word_count():\n    assert word_count(\"one two three\") == 3\n"
+  }
+ },
+ "recorded_review": {
+  "summary": "Adds a deployment settings module. The diff appears to contain credential material, which the deterministic scanner flags independently of this review.",
+  "intent_match": "unknown",
+  "concerns": [
+   "Credential material present in the diff"
+  ],
+  "confidence": 0.88,
+  "unknowns": [],
+  "_tokens": 720
+ }
+}

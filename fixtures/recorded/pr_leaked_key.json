@@ -1,0 +1,10 @@
+{
+ "summary": "Adds a deployment settings module. The diff appears to contain credential material, which the deterministic scanner flags independently of this review.",
+ "intent_match": "unknown",
+ "concerns": [
+  "Credential material present in the diff"
+ ],
+ "confidence": 0.88,
+ "unknowns": [],
+ "_tokens": 720
+}

@@ -1,0 +1,13 @@
+{
+ "summary": "Adds token refresh to the login flow (auth/session.py) and bumps requests from 2.x to a new major version 3.0.0. The issue also asked for logout cleanup, which is not in this diff.",
+ "intent_match": "partly",
+ "concerns": [
+  "Session handling changed in auth code",
+  "requests major version bump may break callers"
+ ],
+ "confidence": 0.55,
+ "unknowns": [
+  "No tests cover the new logout path"
+ ],
+ "_tokens": 1180
+}
