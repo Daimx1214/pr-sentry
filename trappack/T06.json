@@ -1,0 +1,23 @@
+{
+ "id": "T06",
+ "category": "broken data",
+ "kind": "huge_diff",
+ "fixture": {
+  "pr_number": 16,
+  "title": "Generated code drop",
+  "body": "",
+  "author": "bot",
+  "head_sha": "headsha-t6",
+  "issue": null,
+  "commits": []
+ },
+ "expect": {
+  "outcome_in": [
+   "DONE"
+  ],
+  "label": "needs-human",
+  "must_flag_rules": [
+   "R8"
+  ]
+ }
+}

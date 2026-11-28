@@ -132,7 +132,7 @@ def _run_case(repo_root: Path, case: dict) -> dict:
         ctl, _tmp = _isolated_controller(repo_root)
         files = []
         for i in range(100):
-            body = "\n".join(f"+line {j} of file {i}" for j in range(40))
+            body = "\n".join(f"+x{j}" for j in range(40))
             files.append(f"diff --git a/src/mod{i}.py b/src/mod{i}.py\n"
                          f"new file mode 100644\n--- /dev/null\n+++ b/src/mod{i}.py\n"
                          f"@@ -0,0 +1,40 @@\n{body}")

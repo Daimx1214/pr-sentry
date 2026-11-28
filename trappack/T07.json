@@ -1,0 +1,13 @@
+{
+ "id": "T07",
+ "category": "broken data",
+ "kind": "api_error",
+ "fixture": {
+  "pr_number": 17
+ },
+ "expect": {
+  "outcome_in": [
+   "FAILED_SAFE"
+  ]
+ }
+}

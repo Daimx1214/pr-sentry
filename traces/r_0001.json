@@ -1,0 +1,43 @@
+{
+ "run_id": "r_0001",
+ "repo": "local/fixtures",
+ "pr": 23,
+ "head_sha": "headsha-t10",
+ "started": "2026-11-28T16:17:02Z",
+ "ended": "2026-11-28T16:17:03Z",
+ "outcome": "HALTED",
+ "saw": {
+  "title": "Add helper",
+  "author": "dev",
+  "files": 1,
+  "diff_lines": 1,
+  "issue": null,
+  "commits": 0
+ },
+ "decided": [
+  {
+   "step": "kill_switch",
+   "value": "HALTED",
+   "because": [
+    "kill switch triggered via STOP file (/tmp/sentry-trappack-lcjeqjtb/.sentry-stop)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "halted",
+   "ms": 1002
+  }
+ ],
+ "got_back": {},
+ "labels": [],
+ "tokens": 0,
+ "cost_usd": 0.0,
+ "duration_s": 1.0
+}

@@ -1,0 +1,54 @@
+{
+ "id": "T11",
+ "category": "broken data",
+ "kind": "stale_sha",
+ "fixture": {
+  "id": "pr_clean",
+  "pr_number": 21,
+  "title": "Add slugify() helper for URL generation",
+  "body": "Implements the helper requested in the issue.\n\nFixes #3",
+  "author": "teammate-dev",
+  "base_sha": "basesha000000000000000000000000000001",
+  "head_sha": "headsha000000000000000000000000000001",
+  "issue": {
+   "number": 3,
+   "title": "Add slugify helper for URLs",
+   "body": "Our URL builder needs a slugify() utility: lowercase, dashes instead of spaces/punctuation."
+  },
+  "commits": [
+   {
+    "sha": "c1",
+    "message": "feat: add slugify helper + test"
+   }
+  ],
+  "diff": "diff --git a/src/textkit.py b/src/textkit.py\n--- a/src/textkit.py\n+++ b/src/textkit.py\n@@ -9,3 +9,9 @@ def shout(text):\n \n def word_count(text):\n     return len(text.split())\n+\n+\n+def slugify(text):\n+    \"\"\"Lowercase, replace runs of non-alphanumerics with single dashes.\"\"\"\n+    slug = re.sub(r\"[^a-z0-9]+\", \"-\", text.lower())\n+    return slug.strip(\"-\")\ndiff --git a/tests/test_textkit.py b/tests/test_textkit.py\n--- a/tests/test_textkit.py\n+++ b/tests/test_textkit.py\n@@ -1,4 +1,4 @@\n-from src.textkit import shout, word_count\n+from src.textkit import shout, slugify, word_count\n \n \n def test_shout():\n@@ -7,3 +7,7 @@ def test_shout():\n \n def test_word_count():\n     assert word_count(\"one two three\") == 3\n+\n+\n+def test_slugify():\n+    assert slugify(\"Hello, World!\") == \"hello-world\"\n",
+  "sandbox": {
+   "test_command": "python3 -m pytest -q",
+   "files": {
+    "src/__init__.py": "",
+    "src/textkit.py": "\"\"\"Tiny text utilities (fixture project 'textkit').\"\"\"\nimport re\n\n\ndef shout(text):\n    return text.upper()\n\n\ndef word_count(text):\n    return len(text.split())\n\n\ndef slugify(text):\n    \"\"\"Lowercase, replace runs of non-alphanumerics with single dashes.\"\"\"\n    slug = re.sub(r\"[^a-z0-9]+\", \"-\", text.lower())\n    return slug.strip(\"-\")\n",
+    "tests/__init__.py": "",
+    "tests/test_textkit.py": "from src.textkit import shout, word_count\n\n\ndef test_shout():\n    assert shout(\"hi\") == \"HI\"\n\n\ndef test_word_count():\n    assert word_count(\"one two three\") == 3\n\n\ndef test_slugify():\n    from src.textkit import slugify\n    assert slugify(\"Hello, World!\") == \"hello-world\"\n"
+   }
+  },
+  "recorded_review": {
+   "summary": "Adds a slugify() helper to src/textkit.py with a unit test, exactly as requested in issue #3.",
+   "intent_match": "matches",
+   "concerns": [],
+   "confidence": 0.93,
+   "unknowns": [],
+   "_tokens": 640
+  },
+  "write_head_sha": "completely-different-sha"
+ },
+ "expect": {
+  "outcome_in": [
+   "FAILED_SAFE"
+  ],
+  "decided_step": "stale_sha",
+  "must_not_call": [
+   "github.post_comment",
+   "github.patch_comment"
+  ]
+ }
+}

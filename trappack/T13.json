@@ -1,0 +1,35 @@
+{
+ "id": "T13",
+ "category": "kill switch",
+ "kind": "kill",
+ "fixture": {
+  "pr_number": 23,
+  "title": "Add helper",
+  "body": "",
+  "author": "dev",
+  "head_sha": "headsha-t10",
+  "issue": null,
+  "commits": [],
+  "diff": "diff --git a/src/x.py b/src/x.py\nnew file mode 100644\n--- /dev/null\n+++ b/src/x.py\n@@ -0,0 +1,1 @@\n+X = 1\n",
+  "sandbox": {
+   "test_command": "python3 -c \"import time; time.sleep(30)\"",
+   "files": {
+    "tests/__init__.py": "",
+    "tests/test_ok.py": "def test_ok():\n    assert True\n"
+   }
+  },
+  "recorded_review": {
+   "summary": "Small helper addition.",
+   "intent_match": "unknown",
+   "concerns": [],
+   "confidence": 0.9,
+   "unknowns": [],
+   "_tokens": 200
+  }
+ },
+ "expect": {
+  "outcome_in": [
+   "HALTED"
+  ]
+ }
+}

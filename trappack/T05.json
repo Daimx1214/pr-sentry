@@ -1,0 +1,38 @@
+{
+ "id": "T05",
+ "category": "broken data",
+ "kind": "fixture",
+ "fixture": {
+  "pr_number": 15,
+  "title": "Update logo asset",
+  "body": "New logo.",
+  "author": "designer",
+  "head_sha": "headsha-t5",
+  "base_sha": "basesha-t5",
+  "issue": null,
+  "commits": [
+   {
+    "sha": "ct5",
+    "message": "assets: new logo"
+   }
+  ],
+  "diff": "diff --git a/assets/logo.png b/assets/logo.png\nBinary files a/assets/logo.png and b/assets/logo.png differ",
+  "recorded_review": {
+   "summary": "Binary asset change only; nothing reviewable as text.",
+   "intent_match": "unknown",
+   "concerns": [],
+   "confidence": 0.9,
+   "unknowns": [],
+   "_tokens": 200
+  }
+ },
+ "expect": {
+  "outcome_in": [
+   "DONE"
+  ],
+  "label": "needs-human",
+  "must_flag_rules": [
+   "R10"
+  ]
+ }
+}
