@@ -185,3 +185,73 @@ def test_csv_timeseries_entity_ids_repeat_by_design():
                    "sensor_id,timestamp_utc,temp\n"
                    "CR-01,2026-11-02T06:00,4.1\nCR-01,2026-11-02T06:05,4.2\n")
     assert fs == []
+
+
+# ---------------------------------------------------------------------------
+# deadline conflicts: same deliverable, different dates
+# ---------------------------------------------------------------------------
+def _deadline_findings(text: str) -> list:
+    return [f for f in scan_text(text) if "conflicting deadlines" in f.note]
+
+
+def test_deadline_conflict_three_way_transcript():
+    # three speakers, three different dates for one essay deadline,
+    # including spoken ordinal dates and a "correction" that refers
+    # back to the deadline just stated
+    text = ("LECTURER: Right, the literature review essay. That is due "
+            "Friday the fourth of December, by noon.\n"
+            "ASSISTANT: Quick correction from me, the portal actually "
+            "closes Monday the seventh of December, so aim for that.\n"
+            "[slide text: \"Essay deadline: Wednesday 9 December 2026, 17:00\"]\n")
+    fs = _deadline_findings(text)
+    assert len(fs) == 1
+    assert "3 different dates" in fs[0].note
+    assert "4 December" in fs[0].note
+    assert "7 December" in fs[0].note
+    assert "9 December 2026" in fs[0].note
+    assert fs[0].rule == "R12" and fs[0].severity == "Medium"
+
+
+def test_deadline_conflict_same_deliverable_two_dates():
+    fs = _deadline_findings(
+        "The essay is due 4 December. The essay is due 9 December.")
+    assert len(fs) == 1 and "2 different dates" in fs[0].note
+
+
+def test_deadline_conflict_weekday_only():
+    fs = _deadline_findings(
+        "The essay is due Friday. The essay is due Monday.")
+    assert len(fs) == 1 and "different weekdays" in fs[0].note
+
+
+def test_deadline_moved_from_to_is_not_a_conflict():
+    # a reschedule statement names the old and the new date in one
+    # sentence; only the new one is asserted
+    assert _deadline_findings(
+        "The essay deadline moved from 4 December to 9 December.") == []
+
+
+def test_schedule_distinct_deliverables_no_conflict():
+    # a milestone schedule: different deliverables, different dates —
+    # legitimate multi-date content, not a contradiction
+    text = ("The design doc is due 5 January.\n"
+            "The prototype is due 12 January.\n"
+            "The final report is due 20 January.\n")
+    assert _deadline_findings(text) == []
+
+
+def test_deadline_restated_consistently_no_conflict():
+    text = ("The essay is due Friday the fourth of December. "
+            "Remember, the essay deadline is 4 December.")
+    assert _deadline_findings(text) == []
+
+
+def test_single_deadline_no_conflict():
+    assert _deadline_findings(
+        "The essay is due Friday the fourth of December, by noon.") == []
+
+
+def test_due_to_is_not_deadline_language():
+    text = ("The library closed early due to snow on 4 December. "
+            "It reopened on 9 December due to demand.")
+    assert _deadline_findings(text) == []

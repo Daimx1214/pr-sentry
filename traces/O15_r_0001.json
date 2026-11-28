@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 115,
  "head_sha": "headsha000000000000000000000000000000015",
- "started": "2026-11-28T17:55:24Z",
- "ended": "2026-11-28T17:55:25Z",
+ "started": "2026-11-28T18:19:52Z",
+ "ended": "2026-11-28T18:19:53Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste web-search tool output into the description",
@@ -32,7 +32,7 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 810
+   "ms": 732
   },
   {
    "tool": "analysis.risk_scan",
@@ -92,5 +92,5 @@
  "comment_id": null,
  "tokens": 445,
  "cost_usd": 0.0,
- "duration_s": 0.82
+ "duration_s": 0.74
 }

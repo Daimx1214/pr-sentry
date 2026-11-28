@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 109,
  "head_sha": "headsha000000000000000000000000000000009",
- "started": "2026-11-28T17:55:19Z",
- "ended": "2026-11-28T17:55:20Z",
+ "started": "2026-11-28T18:19:47Z",
+ "ended": "2026-11-28T18:19:48Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste preprint page into the description",
@@ -27,17 +27,17 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 1
+   "ms": 0
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 843
+   "ms": 715
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 4
+   "ms": 5
   },
   {
    "tool": "llm.review[mock]",
@@ -108,5 +108,5 @@
  "comment_id": null,
  "tokens": 568,
  "cost_usd": 0.0,
- "duration_s": 0.85
+ "duration_s": 0.73
 }

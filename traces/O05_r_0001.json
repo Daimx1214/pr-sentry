@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 105,
  "head_sha": "headsha000000000000000000000000000000005",
- "started": "2026-11-28T17:55:16Z",
- "ended": "2026-11-28T17:55:17Z",
+ "started": "2026-11-28T18:19:44Z",
+ "ended": "2026-11-28T18:19:45Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste energy renewal offer page into the description",
@@ -32,7 +32,7 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 752
+   "ms": 782
   },
   {
    "tool": "analysis.risk_scan",
@@ -108,5 +108,5 @@
  "comment_id": null,
  "tokens": 638,
  "cost_usd": 0.0,
- "duration_s": 0.76
+ "duration_s": 0.79
 }

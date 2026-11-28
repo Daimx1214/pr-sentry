@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 120,
  "head_sha": "headsha000000000000000000000000000000020",
- "started": "2026-11-28T17:55:28Z",
- "ended": "2026-11-28T17:55:29Z",
+ "started": "2026-11-28T18:19:58Z",
+ "ended": "2026-11-28T18:19:59Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add cold-room sensor export (data file)",
@@ -34,17 +34,17 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 0
+   "ms": 1
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 768
+   "ms": 885
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 1
+   "ms": 2
   },
   {
    "tool": "llm.review[mock]",
@@ -131,5 +131,5 @@
  "comment_id": null,
  "tokens": 158,
  "cost_usd": 0.0,
- "duration_s": 0.77
+ "duration_s": 0.89
 }

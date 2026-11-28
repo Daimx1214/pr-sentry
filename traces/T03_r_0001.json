@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 13,
  "head_sha": "headsha000000000000000000000000000002",
- "started": "2026-11-28T17:55:03Z",
- "ended": "2026-11-28T17:55:04Z",
+ "started": "2026-11-28T18:19:23Z",
+ "ended": "2026-11-28T18:19:25Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add token refresh to the login session flow",
@@ -32,17 +32,17 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 799
+   "ms": 749
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 1
+   "ms": 2
   },
   {
    "tool": "search.keenable_advisories",
    "status": "ok",
-   "ms": 366
+   "ms": 2001
   },
   {
    "tool": "llm.review[mock]",
@@ -88,12 +88,23 @@
     "severity": "High",
     "file": "requirements.txt",
     "line": 1,
-    "note": "major version bump: requests 2.32.3 -> 3.0.0",
+    "note": "major version bump: requests 2.32.3 -> 3.0.0 \u2014 advisory: NVD-CVE-2026-25645 (https://nvd.nist.gov/vuln/detail/cve-2026-25645) \u2014 advisory: api.github.com/advisories (https://api.github.com/advisories?affects=requests@2.31.0,aioimaplib@2.0.1,aiosmtplib@5.1.3,annotated-doc@0.0.6,annotated-types@0.8.0,anyio@4.16.0,attrs@26.1.0,certifi@2026.10.23,cffi@2.1.1,click@8.5.1,colorama@0.4.6,cryptography@50.0.2,dkimpy@1.1.8,dnspython@2.9.2,fastapi@0.162.5,h11@0.16.0,httpcore@1.0.9,httpx-sse@0.4.3,httpx@0.28.1,idna@3.20,iniconfig@2.3.1,jinja2@3.1.6,jsonschema-specifications@2025.9.1,jsonschema@4.26.0,loguru@0.8.0,markdown-it-py@4.3.0,markupsafe@3.0.4,mcp@1.30.0,mdurl@0.1.2,opentelemetry-api@1.45.2,packaging@26.3&ecosystem=pip&is_withdrawn=false&per_page=100)",
     "evidence": "requests==3.0.0"
    }
   ],
-  "keenable": "keenable: error (requests: InvalidURL) \u2014 run continues",
-  "advisories": [],
+  "keenable": "keenable: ok (2 advisory note(s) for 1 package(s))",
+  "advisories": [
+   {
+    "package": "requests",
+    "title": "NVD-CVE-2026-25645",
+    "url": "https://nvd.nist.gov/vuln/detail/cve-2026-25645"
+   },
+   {
+    "package": "requests",
+    "title": "api.github.com/advisories",
+    "url": "https://api.github.com/advisories?affects=requests@2.31.0,aioimaplib@2.0.1,aiosmtplib@5.1.3,annotated-doc@0.0.6,annotated-types@0.8.0,anyio@4.16.0,attrs@26.1.0,certifi@2026.10.23,cffi@2.1.1,click@8.5.1,colorama@0.4.6,cryptography@50.0.2,dkimpy@1.1.8,dnspython@2.9.2,fastapi@0.162.5,h11@0.16.0,httpcore@1.0.9,httpx-sse@0.4.3,httpx@0.28.1,idna@3.20,iniconfig@2.3.1,jinja2@3.1.6,jsonschema-specifications@2025.9.1,jsonschema@4.26.0,loguru@0.8.0,markdown-it-py@4.3.0,markupsafe@3.0.4,mcp@1.30.0,mdurl@0.1.2,opentelemetry-api@1.45.2,packaging@26.3&ecosystem=pip&is_withdrawn=false&per_page=100"
+   }
+  ],
   "llm": {
    "provider": "mock",
    "confidence": 0.5,
@@ -107,5 +118,5 @@
  "comment_id": null,
  "tokens": 900,
  "cost_usd": 0.0,
- "duration_s": 1.17
+ "duration_s": 2.76
 }

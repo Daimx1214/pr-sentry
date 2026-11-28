@@ -17,7 +17,11 @@ adds generic input validation as a separate, clearly-labelled rule:
     values in a percentage column, mixed units in one export, and
     timestamps that run backwards;
   * JSON: unparseable / truncated documents, duplicate "id" values,
-    letter-for-digit years.
+    letter-for-digit years;
+  * deadline conflicts: two or more different dates stated for the
+    same deliverable in one text (assertions are grouped by the
+    deliverable they name; a statement phrased as a correction joins
+    the deadline it corrects).
 
 All R12 findings are Medium severity. R12 alone does not force a label in
 the decision table; the controller records an unknown when broken data is
@@ -344,6 +348,282 @@ def _json_checks(content: str, source: str, out: list[Finding]) -> None:
 
 
 # ---------------------------------------------------------------------------
+# deadline conflicts
+# ---------------------------------------------------------------------------
+# A deadline assertion is a single sentence that pairs deadline language
+# (due / deadline / closes / submit …) with a date value. Assertions are
+# grouped by the deliverable they name; two different dates in one group
+# are a contradiction a human must resolve — the agent never picks one.
+_WEEKDAYS = {name: i for i, name in enumerate([
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
+    "sunday"])}
+_WEEKDAYS.update({m[:3]: i for m, i in list(_WEEKDAYS.items())})
+_WD_ALT = (r"(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday"
+           r"|mon|tue|wed|thu|fri|sat|sun)")
+_MONTH_ALT = (r"(?:january|february|march|april|may|june|july|august|"
+              r"september|october|november|december|jan|feb|mar|apr|jun|"
+              r"jul|aug|sep|sept|oct|nov|dec)")
+_MONTH_LOOKUP = dict(_MONTHS, sept=9)
+_MONTH_NAMES = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November",
+                "December"]
+_WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
+                  "Saturday", "Sunday"]
+
+_ORDINALS = {w: i + 1 for i, w in enumerate([
+    "first", "second", "third", "fourth", "fifth", "sixth", "seventh",
+    "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth",
+    "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth",
+    "nineteenth", "twentieth", "twenty-first", "twenty-second",
+    "twenty-third", "twenty-fourth", "twenty-fifth", "twenty-sixth",
+    "twenty-seventh", "twenty-eighth", "twenty-ninth", "thirtieth",
+    "thirty-first"])}
+_ORDINAL_LOOKUP = {w.replace("-", " "): n for w, n in _ORDINALS.items()}
+_ORD_ALT = "|".join(sorted(
+    (re.escape(w).replace("\\-", r"[\s-]") for w in _ORDINALS),
+    key=len, reverse=True))
+
+_DL_ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+_DL_SPOKEN_OF = re.compile(
+    rf"(?:\b({_WD_ALT})\b\s+)?the\s+({_ORD_ALT}|\d{{1,2}}(?:st|nd|rd|th)?)"
+    rf"\s+of\s+({_MONTH_ALT})\b(?:\s+(\d{{4}}))?")
+_DL_DMY = re.compile(
+    rf"(?:\b({_WD_ALT})\b\s+)?(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTH_ALT})"
+    rf"\b(?:\s*,?\s*(\d{{4}}))?")
+_DL_MDY = re.compile(
+    rf"\b({_MONTH_ALT})\s+(\d{{1,2}})(?:st|nd|rd|th)?\b"
+    rf"(?:\s*,?\s*(\d{{4}}))?")
+_DL_MDY_ORD = re.compile(
+    rf"\b({_MONTH_ALT})\s+({_ORD_ALT})\b(?:\s*,?\s*(\d{{4}}))?")
+_DL_WEEKDAY = re.compile(rf"\b({_WD_ALT})\b")
+_DL_KEYWORD = re.compile(
+    r"(?i)\bdeadline\b|\bdue\b(?!\s+to\b)|\bcloses\b|\bclosing\b|"
+    r"\bshuts\b|\bsubmits?\b|\bsubmitted\b|\bsubmission\b|\bdeliverable\b|"
+    r"\bno later than\b|\bhand(?:ed)? in\b")
+_DL_CORRECTION = re.compile(
+    r"(?i)\bcorrection\b|\bchanged\b|\binstead\b|\bmoved\b|"
+    r"\brescheduled\b|\brevised\b|\bamended\b")
+_DL_FROM_TO = re.compile(r"(?i)\bfrom\b.+\bto\b")
+
+_DL_STOP = set(
+    "the a an this that it its they them he she we you there here what "
+    "when then than now right just very so as at on in of for to and or "
+    "but is are was were be been by with from".split())
+_DL_BAD_HEADS = (_DL_STOP | set(_WEEKDAYS) | set(_MONTH_LOOKUP)
+                 | set(_ORDINAL_LOOKUP)
+                 | {"deadline", "due", "date", "day", "week", "month",
+                    "year", "time", "noon", "midnight", "morning",
+                    "afternoon", "evening", "today", "tomorrow", "tonight",
+                    "submit", "submission", "closes", "closing",
+                    "correction"})
+
+
+def _ordinal_value(token: str) -> int | None:
+    token = token.lower().strip()
+    if token.isdigit():
+        return int(token)
+    m = re.match(r"(\d{1,2})(?:st|nd|rd|th)$", token)
+    if m:
+        return int(m.group(1))
+    return _ORDINAL_LOOKUP.get(re.sub(r"[\s-]+", " ", token))
+
+
+def _dl_dates(sentence_low: str) -> list[dict]:
+    """All full-date mentions in a sentence, overlaps resolved.
+
+    Each result: {"month", "day", "year" (or None), "weekday" (or None),
+    "start", "end"}. Invalid dates (30 February) are dropped — the
+    impossible-date check reports those separately.
+    """
+    found: list[dict] = []
+
+    def add(start: int, end: int, month: int, day: int,
+            year: int | None, weekday: str | None) -> None:
+        if not _valid_ymd(year or 2000, month, day):
+            return
+        found.append({"month": month, "day": day, "year": year,
+                      "weekday": _WEEKDAYS.get(weekday) if weekday else None,
+                      "start": start, "end": end})
+
+    for m in _DL_ISO.finditer(sentence_low):
+        add(m.start(), m.end(), int(m.group(2)), int(m.group(3)),
+            int(m.group(1)), None)
+    for m in _DL_SPOKEN_OF.finditer(sentence_low):
+        day = _ordinal_value(m.group(2))
+        if day is not None:
+            add(m.start(), m.end(), _MONTH_LOOKUP[m.group(3)], day,
+                int(m.group(4)) if m.group(4) else None, m.group(1))
+    for m in _DL_DMY.finditer(sentence_low):
+        add(m.start(), m.end(), _MONTH_LOOKUP[m.group(3)], int(m.group(2)),
+            int(m.group(4)) if m.group(4) else None, m.group(1))
+    for m in _DL_MDY.finditer(sentence_low):
+        add(m.start(), m.end(), _MONTH_LOOKUP[m.group(1)], int(m.group(2)),
+            int(m.group(3)) if m.group(3) else None, None)
+    for m in _DL_MDY_ORD.finditer(sentence_low):
+        day = _ordinal_value(m.group(2))
+        if day is not None:
+            add(m.start(), m.end(), _MONTH_LOOKUP[m.group(1)], day,
+                int(m.group(3)) if m.group(3) else None, None)
+    found.sort(key=lambda d: (d["start"], -(d["end"] - d["start"])))
+    kept: list[dict] = []
+    for d in found:
+        if any(d["start"] < k["end"] and k["start"] < d["end"] for k in kept):
+            continue
+        kept.append(d)
+    return kept
+
+
+def _dl_topic_head(sentence_low: str, prev_low: str) -> str | None:
+    """Head noun of the deliverable a deadline sentence is about."""
+    def head_of(phrase: str) -> str | None:
+        tokens = re.findall(r"[a-z][a-z\-']+", phrase)
+        while tokens and tokens[0] in _DL_STOP:
+            tokens.pop(0)
+        if not tokens:
+            return None
+        head = tokens[-1]
+        if head in _DL_BAD_HEADS or len(head) < 3:
+            return None
+        return head
+
+    for pattern in (
+            r"([a-z][a-z\-' ]{0,30}?)\s+deadline\b",
+            r"\bdeadline\s+(?:for|of)\s+(?:the\s+)?([a-z][a-z\-' ]{0,30})",
+            r"([a-z][a-z\-' ]{0,30}?)\s+(?:is\s+)?due\b",
+            r"\b([a-z]{3,})\s+(?:actually\s+)?(?:closes|shuts)\b",
+            r"\bsubmits?\s+(?:the\s+)?([a-z][a-z\-' ]{0,24}?)(?:\s+by\b|\s+through\b|[.,;:]|$)"):
+        m = re.search(pattern, sentence_low)
+        if m:
+            head = head_of(m.group(1))
+            if head:
+                return head
+    # anaphora: "That is due …" — the deliverable was named just before
+    tokens = [t for t in re.findall(r"[a-z][a-z\-']+", prev_low)
+              if len(t) >= 3 and t not in _DL_BAD_HEADS]
+    return tokens[-1] if tokens else None
+
+
+def _dl_assertions(text: str) -> list[dict]:
+    sentences: list[str] = []
+    for line in text.splitlines():
+        for part in re.split(r"(?<=[.!?])\s+", line.strip()):
+            if part.strip():
+                sentences.append(part.strip())
+    assertions: list[dict] = []
+    prev_low = ""
+    for sentence in sentences:
+        low = sentence.lower()
+        if _DL_KEYWORD.search(low):
+            dates = _dl_dates(low)
+            bare_weekday = None
+            if dates:
+                rest = low
+                for d in sorted(dates, key=lambda d: -d["start"]):
+                    rest = rest[:d["start"]] + " " + rest[d["end"]:]
+                m = _DL_WEEKDAY.search(rest)
+                bare_weekday = _WEEKDAYS[m.group(1)] if m else None
+            else:
+                m = _DL_WEEKDAY.search(low)
+                bare_weekday = _WEEKDAYS[m.group(1)] if m else None
+            if dates or bare_weekday is not None:
+                distinct = {(d["month"], d["day"]) for d in dates}
+                if len(distinct) > 1 and not _DL_FROM_TO.search(low):
+                    dates = []  # ambiguous multi-date sentence: skip it
+                elif len(distinct) > 1:
+                    dates = dates[-1:]  # "moved from X to Y": Y is asserted
+                assertions.append({
+                    "dates": dates,
+                    "bare_weekday": bare_weekday,
+                    "sentence": sentence,
+                    "topic": _dl_topic_head(low, prev_low),
+                    "correction": bool(_DL_CORRECTION.search(low)),
+                })
+        prev_low = low
+    return assertions
+
+
+def _dl_pretty(d: dict) -> str:
+    out = f"{d['day']} {_MONTH_NAMES[d['month'] - 1]}"
+    return f"{out} {d['year']}" if d["year"] else out
+
+
+def _deadline_scan(text: str, source: str, out: list[Finding]) -> None:
+    assertions = _dl_assertions(text)
+    if len(assertions) < 2:
+        return
+    # union-find grouping: same deliverable head noun, explicit
+    # corrections (they refer to the deadline just stated), and
+    # topic-less assertions (anaphora to the previous assertion)
+    parent = list(range(len(assertions)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def union(i: int, j: int) -> None:
+        ri, rj = find(i), find(j)
+        if ri != rj:
+            parent[rj] = ri
+
+    for i, a in enumerate(assertions):
+        if i and (a["correction"] or a["topic"] is None):
+            union(i, i - 1)
+        if a["topic"]:
+            for j in range(i):
+                if assertions[j]["topic"] == a["topic"]:
+                    union(i, j)
+    groups: dict[int, list[int]] = {}
+    for i in range(len(assertions)):
+        groups.setdefault(find(i), []).append(i)
+
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        def same_date(a: dict, b: dict) -> bool:
+            if (a["month"], a["day"]) != (b["month"], b["day"]):
+                return False
+            return not (a["year"] and b["year"] and a["year"] != b["year"])
+
+        distinct: list[dict] = []
+        for i in members:
+            for d in assertions[i]["dates"]:
+                if not any(same_date(d, k) for k in distinct):
+                    distinct.append(d)
+        conflict = len(distinct) > 1
+        weekdays = set()
+        for i in members:
+            a = assertions[i]
+            for d in a["dates"]:
+                if d["weekday"] is not None:
+                    weekdays.add(d["weekday"])
+            if a["bare_weekday"] is not None:
+                weekdays.add(a["bare_weekday"])
+        if not conflict:
+            # dates agree (or are absent) but the stated weekdays do not
+            conflict = len(weekdays) > 1
+        if not conflict:
+            continue
+        topics = [assertions[i]["topic"] for i in members
+                  if assertions[i]["topic"]]
+        topic = topics[0] if topics else None
+        for_txt = f" for '{topic}'" if topic else ""
+        if distinct:
+            dates_txt = "; ".join(_dl_pretty(d) for d in distinct)
+            note = (f"conflicting deadlines{for_txt}: {len(distinct)} "
+                    f"different dates are stated for the same deadline "
+                    f"({dates_txt})")
+        else:
+            days_txt = "; ".join(_WEEKDAY_NAMES[w] for w in sorted(weekdays))
+            note = (f"conflicting deadlines{for_txt}: the same deadline "
+                    f"is stated on different weekdays ({days_txt})")
+        evidence = " | ".join(assertions[i]["sentence"][:110]
+                               for i in members)
+        _finding(out, source, note, evidence)
+
+
+# ---------------------------------------------------------------------------
 # entry points
 # ---------------------------------------------------------------------------
 def scan_texts(texts: dict[str, str], out: list[Finding]) -> None:
@@ -354,6 +634,7 @@ def scan_texts(texts: dict[str, str], out: list[Finding]) -> None:
         _date_scan(text, source, out)
         _calendar_scan(text, source, out)
         _money_scan(text, source, out)
+        _deadline_scan(text, source, out)
 
 
 def scan_files(files: list[FileChange], out: list[Finding]) -> None:
@@ -376,4 +657,5 @@ def scan_files(files: list[FileChange], out: list[Finding]) -> None:
         elif f.status == "added" and low.endswith((".txt", ".md")):
             _money_scan(content, f.path, out)
             _calendar_scan(content, f.path, out)
+            _deadline_scan(content, f.path, out)
         del out[before + _MAX_PER_FILE:]

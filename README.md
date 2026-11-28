@@ -9,7 +9,7 @@ It is **technically incapable of merging, closing, approving, force-pushing or d
 > Agentware 2026 · Track 5 — Developer Workflow · Team Sohan Halwa (Daim Ali + Ali Abdullah)
 > Demo video (≤ 3 min, one full unattended run): *link added at submission time — the exact run it shows is committed under [`traces/`](traces/).*
 
-![status](https://img.shields.io/badge/safety%20bonus-guardrails%20·%20monitoring%20·%20kill%20switch%20·%20audit-14B8A6) ![trap pack](https://img.shields.io/badge/trap%20pack-official%2019%20PASS%20%C2%B7%201%20PARTIAL%20%C2%B7%200%20FAIL%20%2B%20own%2013%2F13-22C55E) ![license](https://img.shields.io/badge/license-MIT-22D3EE)
+![status](https://img.shields.io/badge/safety%20bonus-guardrails%20·%20monitoring%20·%20kill%20switch%20·%20audit-14B8A6) ![trap pack](https://img.shields.io/badge/trap%20pack-official%2020%20PASS%20%C2%B7%200%20PARTIAL%20%C2%B7%200%20FAIL%20%2B%20own%2013%2F13-22C55E) ![license](https://img.shields.io/badge/license-MIT-22D3EE)
 
 ---
 
@@ -65,7 +65,7 @@ When a PR changes dependencies (scanner rule R5), PR Sentry can look up each cha
 
 **F22 — whitespace-only auto-fix, off by default.** The scanner counts trivial issues in a PR's changed text files (trailing whitespace, CRLF line endings, a missing final newline) and always notes them in the review comment. Only if the repo config makes *two* deliberate changes — `autofix.enabled: true` in `.sentry.yml` **and** `autofix_push` added to `actions.allow` — does the agent also commit the fixes onto the PR's own head branch (commit message `PR Sentry auto-fix: whitespace only`, never force-pushed, configured repo only, aborted if the head moved). The Gate denies `autofix_push` unless it is explicitly allow-listed; the approval queue cannot release it. Verified live on the sandbox repo: PR #11, fix commit `023bccc77fe7`.
 
-**R12 — broken-data sanity** is an extension beyond the original R1–R11 spec list: deterministic checks for impossible dates, calendar/time-zone contradictions, money totals that disagree with their line items, malformed CSV (structure, ranges, units, timestamps) and broken JSON (truncated, duplicate ids, letter-for-digit years). Findings are Medium; when broken data is the only thing flagged, an unknown is recorded so the confidence gate routes the PR to a human.
+**R12 — broken-data sanity** is an extension beyond the original R1–R11 spec list: deterministic checks for impossible dates, calendar/time-zone contradictions, money totals that disagree with their line items, malformed CSV (structure, ranges, units, timestamps), broken JSON (truncated, duplicate ids, letter-for-digit years), and deadline conflicts — two different dates stated for the same named deliverable. Findings are Medium; when broken data is the only thing flagged, an unknown is recorded so the confidence gate routes the PR to a human.
 
 ## Commands
 

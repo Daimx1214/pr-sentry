@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 110,
  "head_sha": "headsha000000000000000000000000000000010",
- "started": "2026-11-28T17:55:20Z",
- "ended": "2026-11-28T17:55:21Z",
+ "started": "2026-11-28T18:19:48Z",
+ "ended": "2026-11-28T18:19:49Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add thesis reading-list export (data file)",
@@ -39,7 +39,7 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 747
+   "ms": 739
   },
   {
    "tool": "analysis.risk_scan",

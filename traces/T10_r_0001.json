@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 20,
  "head_sha": "headsha-t10",
- "started": "2026-11-28T17:55:07Z",
- "ended": "2026-11-28T17:55:10Z",
+ "started": "2026-11-28T18:19:29Z",
+ "ended": "2026-11-28T18:19:32Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add helper",
@@ -27,7 +27,7 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 0
+   "ms": 1
   },
   {
    "tool": "sandbox.run_tests",

@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 107,
  "head_sha": "headsha000000000000000000000000000000007",
- "started": "2026-11-28T17:55:18Z",
- "ended": "2026-11-28T17:55:19Z",
+ "started": "2026-11-28T18:19:46Z",
+ "ended": "2026-11-28T18:19:46Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste quarterly water bill into the description",
@@ -39,7 +39,7 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 747
+   "ms": 743
   },
   {
    "tool": "analysis.risk_scan",

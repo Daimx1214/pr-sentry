@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 113,
  "head_sha": "headsha000000000000000000000000000000013",
- "started": "2026-11-28T17:55:23Z",
- "ended": "2026-11-28T17:55:23Z",
+ "started": "2026-11-28T18:19:50Z",
+ "ended": "2026-11-28T18:19:51Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste supplier listing page into the description",
@@ -32,12 +32,12 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 751
+   "ms": 817
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 5
+   "ms": 6
   },
   {
    "tool": "llm.review[mock]",
@@ -108,5 +108,5 @@
  "comment_id": null,
  "tokens": 492,
  "cost_usd": 0.0,
- "duration_s": 0.76
+ "duration_s": 0.83
 }
