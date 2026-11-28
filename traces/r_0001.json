@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 23,
  "head_sha": "headsha-t10",
- "started": "2026-11-28T16:17:02Z",
- "ended": "2026-11-28T16:17:03Z",
+ "started": "2026-11-28T16:21:03Z",
+ "ended": "2026-11-28T16:21:04Z",
  "outcome": "HALTED",
  "saw": {
   "title": "Add helper",
@@ -19,7 +19,7 @@
    "step": "kill_switch",
    "value": "HALTED",
    "because": [
-    "kill switch triggered via STOP file (/tmp/sentry-trappack-lcjeqjtb/.sentry-stop)"
+    "kill switch triggered via STOP file (/tmp/sentry-trappack-tb_w5qmx/.sentry-stop)"
    ]
   }
  ],

@@ -13,6 +13,7 @@ import time
 import httpx
 
 from ..errors import FetchFailed
+from ..netutil import sanitize_proxy_env
 
 API = "https://api.github.com"
 ISSUE_REF = re.compile(r"(?i)\b(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?)\s+#(\d+)")
@@ -20,6 +21,7 @@ ISSUE_REF = re.compile(r"(?i)\b(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?)\s+#(\d+
 
 class GitHub:
     def __init__(self, token: str, repo: str, timeout: float = 30.0):
+        sanitize_proxy_env()
         self.repo = repo
         self._client = httpx.Client(
             base_url=API,

@@ -1,0 +1,80 @@
+{
+ "run_id": "r_0003",
+ "repo": "local/fixtures",
+ "pr": 4,
+ "head_sha": "headsha000000000000000000000000000004",
+ "started": "2026-11-28T16:20:53Z",
+ "ended": "2026-11-28T16:20:53Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Simplify clamp() implementation",
+  "author": "teammate-dev",
+  "files": 1,
+  "diff_lines": 2,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "tests failed (1 failed)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 648
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.upsert_comment",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "no writes in dry-run/fixture mode"
+  },
+  {
+   "tool": "github.apply_label",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "sentry:needs-human"
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "failed",
+   "passed": 2,
+   "failed": 1
+  },
+  "findings": [],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.8,
+   "intent_match": "unknown"
+  },
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0003 sha=headsha000000000000000000000000000004 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** tests failed (1 failed).\n\n### Summary\nRefactors clamp() in src/calc.py. The sandbox test run is the authoritative signal for this PR.\n\n### Tests\n`python3 -m pytest -q`: **failed** \u2014 2 passed, 1 failed, 0 skipped in 0.65s\n- \u274c `tests/test_calc.py::test_clamp_high`\n- Probable cause"
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "tokens": 660,
+ "cost_usd": 0.0,
+ "duration_s": 0.65
+}

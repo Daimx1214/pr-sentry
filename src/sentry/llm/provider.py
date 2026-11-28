@@ -11,6 +11,7 @@ import httpx
 from pydantic import ValidationError
 
 from ..errors import SentryError
+from ..netutil import sanitize_proxy_env
 from .mock_provider import MockProvider
 from .prompts import (DIAGNOSIS_SYSTEM, SYSTEM_PROMPT, ReviewContext,
                       build_diagnosis_prompt, build_user_prompt)
@@ -31,6 +32,7 @@ class OllamaProvider:
         self.model = os.environ.get("OLLAMA_MODEL", "qwen3:1.7b")
 
     def _chat(self, system: str, user: str, json_mode: bool) -> tuple[str, int]:
+        sanitize_proxy_env()
         payload = {
             "model": self.model,
             "messages": [{"role": "system", "content": system},
@@ -73,6 +75,7 @@ class GeminiProvider:
         self.model = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
 
     def _chat(self, system: str, user: str, json_mode: bool) -> tuple[str, int]:
+        sanitize_proxy_env()
         url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
                f"{self.model}:generateContent?key={self.key}")
         body = {
