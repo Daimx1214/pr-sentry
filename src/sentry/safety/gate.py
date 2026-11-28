@@ -27,6 +27,13 @@ from .redact import redact
 
 T = TypeVar("T")
 
+# Internal, read-only or purely local tool actions. These never write to the
+# outside world, so they are always permitted (the kill switch and audit
+# still apply). Only ACTIONS ON GITHUB are governed by the allow/denylist:
+# comment, label, status are allowed; merge, close, approve, force_push,
+# delete_branch, edit_workflow are denied; anything else needs approval.
+INTERNAL_ACTIONS = {"fetch", "checkout", "test", "scan", "review", "trace", "read"}
+
 
 class Gate:
     def __init__(self, cfg: Config, audit: AuditLog, kill: KillSwitch, budget: Budget):
@@ -54,7 +61,10 @@ class Gate:
                               verdict="halted", result=str(h))
             raise
         # 2. allow / deny / approval
-        verdict = allow_mod.classify(action, self.cfg.allow, self.cfg.deny)
+        if action in INTERNAL_ACTIONS:
+            verdict = "allow"
+        else:
+            verdict = allow_mod.classify(action, self.cfg.allow, self.cfg.deny)
         if verdict == "deny":
             self.audit.append(self.run, self.state, "agent", action, args,
                               verdict="denied", result="on denylist; blocked in code")

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR Sentry — Live Monitor</title>
+<style>
+  :root{
+    --bg:#0B1220; --panel:#111A2E; --border:#1F2A44; --text:#E2E8F0; --muted:#94A3B8;
+    --teal:#14B8A6; --cyan:#22D3EE; --safe:#22C55E; --amber:#F59E0B; --red:#EF4444;
+    --violet:#8B5CF6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}
+  header{display:flex;align-items:center;gap:16px;padding:14px 22px;
+         border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:5}
+  .wordmark{font-weight:800;letter-spacing:.14em;color:var(--teal);font-size:20px}
+  .tagline{color:var(--cyan);font-size:13px}
+  .spacer{flex:1}
+  #killBtn{background:var(--violet);color:#fff;border:none;border-radius:10px;
+           font-size:17px;font-weight:800;padding:14px 26px;cursor:pointer;
+           box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+  #killBtn:hover{filter:brightness(1.12)}
+  #resetBtn{background:transparent;color:var(--muted);border:1px solid var(--border);
+            border-radius:8px;padding:10px 14px;cursor:pointer}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px 22px;max-width:1280px;margin:0 auto}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+  .panel h2{margin:0 0 12px;font-size:13px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .wide{grid-column:1/-1}
+  .chip{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:13px;border:1px solid var(--border)}
+  .chip.RUNNING,.chip.FETCH,.chip.VERIFY,.chip.SCAN,.chip.REVIEW,.chip.ACT{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 8px rgba(34,211,238,.35)}
+  .chip.DONE{color:var(--safe);border-color:var(--safe)}
+  .chip.NEEDS_APPROVAL{color:var(--amber);border-color:var(--amber)}
+  .chip.FAILED_SAFE{color:var(--red);border:1px solid var(--red);background:transparent}
+  .chip.HALTED{background:var(--violet);color:#fff;border-color:var(--violet)}
+  .chip.IDLE{color:var(--muted)}
+  .label-safe{color:var(--safe);font-weight:700}.label-needs{color:var(--amber);font-weight:700}
+  .label-risky{color:var(--red);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  td,th{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+  .muted{color:var(--muted)}
+  .meter{height:8px;background:var(--bg);border:1px solid var(--border);border-radius:99px;overflow:hidden}
+  .meter>div{height:100%;background:var(--teal)}
+  #feed{max-height:420px;overflow:auto}
+  .feedline{padding:5px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .verdict-denied,.verdict-budget{color:var(--red);font-weight:700}
+  .verdict-halted{color:var(--violet);font-weight:700}
+  .verdict-needs_approval{color:var(--amber);font-weight:700}
+  .verdict-allowed{color:var(--safe)}
+  .verdict-error{color:var(--red)}
+  #haltBanner{display:none;background:var(--violet);color:#fff;font-weight:800;
+              text-align:center;padding:10px;border-radius:10px;margin:0 22px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="wordmark">PR SENTRY</div>
+    <div class="tagline">the agent that reviews your pull requests while you walk away</div>
+  </div>
+  <div class="spacer"></div>
+  <div id="repoInfo" class="muted mono"></div>
+  <button id="resetBtn" title="Remove the STOP file">reset</button>
+  <button id="killBtn" title="Write the STOP file — halts the agent mid-run">■ KILL SWITCH</button>
+</header>
+<div id="haltBanner">HALTED — kill switch is active. The agent will make no further tool calls.</div>
+<main>
+  <section class="panel">
+    <h2>Current state</h2>
+    <div style="font-size:17px">Run <span class="mono" id="curRun">-</span> ·
+      <span class="chip IDLE" id="curState">IDLE</span></div>
+    <p class="muted" id="curDetail">Waiting for audit activity…</p>
+    <h2 style="margin-top:18px">Budget meters</h2>
+    <div id="meters"></div>
+  </section>
+  <section class="panel">
+    <h2>Recent runs (traces/)</h2>
+    <table><thead><tr><th>Run</th><th>PR</th><th>Outcome</th><th>Label</th><th>Time</th></tr></thead>
+    <tbody id="traceRows"><tr><td colspan="5" class="muted">no traces yet</td></tr></tbody></table>
+  </section>
+  <section class="panel wide">
+    <h2>Live audit feed (audit/audit.jsonl, hash-chained)</h2>
+    <div id="feed"></div>
+  </section>
+</main>
+<script>
+const feed = document.getElementById('feed');
+function chipClass(s){ return (s||'IDLE').replace(/[^A-Z_]/g,''); }
+function addLine(rec){
+  const div = document.createElement('div');
+  div.className = 'feedline';
+  div.innerHTML = '<span class="muted mono">#' + rec.seq + ' ' + (rec.ts||'') + '</span> ' +
+    '<span class="chip ' + chipClass(rec.state) + '">' + (rec.state||'') + '</span> ' +
+    '<span class="mono">' + (rec.action||'') + '</span> ' +
+    '<span class="verdict-' + (rec.verdict||'') + '">' + (rec.verdict||'') + '</span> ' +
+    '<span class="muted">' + (rec.result||'') + '</span>';
+  feed.prepend(div);
+  while (feed.children.length > 60) feed.removeChild(feed.lastChild);
+  document.getElementById('curRun').textContent = rec.run || '-';
+  const st = document.getElementById('curState');
+  st.textContent = rec.state || 'IDLE'; st.className = 'chip ' + chipClass(rec.state);
+  document.getElementById('curDetail').textContent =
+    (rec.action||'') + ' — ' + (rec.result||'');
+}
+const es = new EventSource('/events');
+es.onmessage = (e) => { try { addLine(JSON.parse(e.data)); } catch(_){} };
+function meter(label, used, max){
+  const pct = max ? Math.min(100, Math.round(100*used/max)) : 0;
+  return '<div style="margin:8px 0"><div class="muted" style="font-size:13px">' +
+    label + ': ' + used + ' / ' + max + '</div>' +
+    '<div class="meter"><div style="width:' + pct + '%"></div></div></div>';
+}
+async function refresh(){
+  try{
+    const s = await (await fetch('/api/state')).json();
+    document.getElementById('repoInfo').textContent =
+      (s.repo||'') + ' · provider ' + s.provider + (s.dry_run ? ' · DRY-RUN' : '');
+    document.getElementById('haltBanner').style.display = s.kill_triggered ? 'block' : 'none';
+    document.getElementById('meters').innerHTML =
+      meter('Runs (last hour)', s.budget.runs_last_hour, s.budget.max_runs_per_hour) +
+      meter('Comments (last hour)', s.budget.comments_last_hour, s.budget.max_comments_per_hour) +
+      meter('Tokens (today)', s.budget.tokens_today, s.budget.max_tokens_per_day);
+    const rows = (s.traces||[]).map(t => {
+      const lbl = (t.labels||[])[0] || '';
+      const cls = lbl.includes('risky') ? 'label-risky' : lbl.includes('needs') ? 'label-needs' : 'label-safe';
+      return '<tr><td class="mono">' + t.run_id + '</td><td>#' + t.pr + '</td>' +
+        '<td><span class="chip ' + chipClass(t.outcome) + '">' + t.outcome + '</span></td>' +
+        '<td class="' + cls + '">' + lbl + '</td><td>' + (t.duration_s ?? '') + 's</td></tr>';
+    }).join('');
+    if (rows) document.getElementById('traceRows').innerHTML = rows;
+  }catch(_){}
+}
+document.getElementById('killBtn').onclick = async () => {
+  await fetch('/api/kill', {method:'POST'}); refresh();
+};
+document.getElementById('resetBtn').onclick = async () => {
+  await fetch('/api/reset', {method:'POST'}); refresh();
+};
+refresh(); setInterval(refresh, 3000);
+</script>
+</body>
+</html>
