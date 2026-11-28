@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 111,
  "head_sha": "headsha000000000000000000000000000000011",
- "started": "2026-11-28T17:15:30Z",
- "ended": "2026-11-28T17:15:31Z",
+ "started": "2026-11-28T17:55:21Z",
+ "ended": "2026-11-28T17:55:22Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste week 9 lecture notes into the description",
@@ -27,17 +27,17 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 0
+   "ms": 1
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 806
+   "ms": 731
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 1
+   "ms": 2
   },
   {
    "tool": "llm.review[mock]",
@@ -92,5 +92,5 @@
  "comment_id": null,
  "tokens": 350,
  "cost_usd": 0.0,
- "duration_s": 0.81
+ "duration_s": 0.74
 }

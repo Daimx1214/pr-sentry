@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 118,
  "head_sha": "headsha000000000000000000000000000000018",
- "started": "2026-11-28T17:15:36Z",
- "ended": "2026-11-28T17:15:37Z",
+ "started": "2026-11-28T17:55:27Z",
+ "ended": "2026-11-28T17:55:28Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: point setup guide to the new staging-access page",
@@ -32,12 +32,12 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 769
+   "ms": 763
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 0
+   "ms": 2
   },
   {
    "tool": "llm.review[mock]",

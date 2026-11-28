@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 20,
  "head_sha": "headsha-t10",
- "started": "2026-11-28T16:53:59Z",
- "ended": "2026-11-28T16:54:02Z",
+ "started": "2026-11-28T17:55:07Z",
+ "ended": "2026-11-28T17:55:10Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add helper",
@@ -55,6 +55,12 @@
    "status": "dry-run",
    "ms": 0,
    "detail": "sentry:needs-human"
+  },
+  {
+   "tool": "github.post_status",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "PR Sentry: pending"
   }
  ],
  "got_back": {

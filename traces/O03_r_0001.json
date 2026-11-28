@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 103,
  "head_sha": "headsha000000000000000000000000000000003",
- "started": "2026-11-28T17:15:24Z",
- "ended": "2026-11-28T17:15:25Z",
+ "started": "2026-11-28T17:55:14Z",
+ "ended": "2026-11-28T17:55:15Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste offsite invite email into the description",
@@ -16,10 +16,17 @@
  },
  "decided": [
   {
-   "step": "label",
-   "value": "sentry:safe",
+   "step": "sanity",
+   "value": "unknown recorded",
    "because": [
-    "tests pass, no High/Critical findings, confidence 0.92 >= 0.70"
+    "broken input data could not be fully verified (3 R12 sanity finding(s))"
+   ]
+  },
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "unresolved unknowns: broken input data could not be fully verified (3 R12 sanity finding(s))"
    ]
   }
  ],
@@ -32,12 +39,12 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 761
+   "ms": 847
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 1
+   "ms": 3
   },
   {
    "tool": "llm.review[mock]",
@@ -54,13 +61,13 @@
    "tool": "github.apply_label",
    "status": "dry-run",
    "ms": 0,
-   "detail": "sentry:safe"
+   "detail": "sentry:needs-human"
   },
   {
    "tool": "github.post_status",
    "status": "dry-run",
    "ms": 0,
-   "detail": "PR Sentry: success"
+   "detail": "PR Sentry: pending"
   }
  ],
  "got_back": {
@@ -69,19 +76,44 @@
    "passed": 3,
    "failed": 0
   },
-  "findings": [],
+  "findings": [
+   {
+    "rule": "R12",
+    "severity": "Medium",
+    "file": "(pr_body)",
+    "line": 0,
+    "note": "impossible date: 20270230 (compact form)",
+    "evidence": "20270230T100000"
+   },
+   {
+    "rule": "R12",
+    "severity": "Medium",
+    "file": "(pr_body)",
+    "line": 0,
+    "note": "calendar block ends before it starts (DTSTART (2027, 2, 30, 10, 0, 0), DTEND (2027, 2, 30, 8, 0, 0))",
+    "evidence": ""
+   },
+   {
+    "rule": "R12",
+    "severity": "Medium",
+    "file": "(pr_body)",
+    "line": 0,
+    "note": "time zone contradiction: the text says Europe/London but the calendar block uses America/Los_Angeles",
+    "evidence": ""
+   }
+  ],
   "llm": {
    "provider": "mock",
    "confidence": 0.92,
    "intent_match": "unknown"
   },
-  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000000003 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 safe\n**Why:** tests pass, no High/Critical findings, confidence 0.92 >= 0.70.\n\n### Summary\nDeterministic mock review of 'Docs: paste offsite invite email into the description'. 0 scanner finding(s); tests: passed.\n\n### Tests\n`python3 -m pytest -q`: **passed** \u2014 3 passed, 0 failed, 0 skipped in 0."
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000000003 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** unresolved unknowns: broken input data could not be fully verified (3 R12 sanity finding(s)).\n\n### Summary\nDeterministic mock review of 'Docs: paste offsite invite email into the description'. 3 scanner finding(s); tests: passed.\n\n### Tests\n`python3 -m pytest -q`: **passed** "
  },
  "labels": [
-  "sentry:safe"
+  "sentry:needs-human"
  ],
  "comment_id": null,
  "tokens": 477,
  "cost_usd": 0.0,
- "duration_s": 0.77
+ "duration_s": 0.86
 }

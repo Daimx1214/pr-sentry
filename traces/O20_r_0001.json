@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 120,
  "head_sha": "headsha000000000000000000000000000000020",
- "started": "2026-11-28T17:15:38Z",
- "ended": "2026-11-28T17:15:39Z",
+ "started": "2026-11-28T17:55:28Z",
+ "ended": "2026-11-28T17:55:29Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add cold-room sensor export (data file)",
@@ -16,10 +16,17 @@
  },
  "decided": [
   {
-   "step": "label",
-   "value": "sentry:safe",
+   "step": "sanity",
+   "value": "unknown recorded",
    "because": [
-    "tests pass, no High/Critical findings, confidence 0.92 >= 0.70"
+    "broken input data could not be fully verified (5 R12 sanity finding(s))"
+   ]
+  },
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "unresolved unknowns: broken input data could not be fully verified (5 R12 sanity finding(s))"
    ]
   }
  ],
@@ -27,12 +34,12 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 1
+   "ms": 0
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 802
+   "ms": 768
   },
   {
    "tool": "analysis.risk_scan",
@@ -54,13 +61,13 @@
    "tool": "github.apply_label",
    "status": "dry-run",
    "ms": 0,
-   "detail": "sentry:safe"
+   "detail": "sentry:needs-human"
   },
   {
    "tool": "github.post_status",
    "status": "dry-run",
    "ms": 0,
-   "detail": "PR Sentry: success"
+   "detail": "PR Sentry: pending"
   }
  ],
  "got_back": {
@@ -69,19 +76,60 @@
    "passed": 3,
    "failed": 0
   },
-  "findings": [],
+  "findings": [
+   {
+    "rule": "R12",
+    "severity": "Medium",
+    "file": "(data/cold-room-sensors.csv)",
+    "line": 0,
+    "note": "1 row(s) with an empty value in id column 'sensor_id'",
+    "evidence": ""
+   },
+   {
+    "rule": "R12",
+    "severity": "Medium",
+    "file": "(data/cold-room-sensors.csv)",
+    "line": 0,
+    "note": "timestamps run backwards in column 'timestamp_utc' for 'CR-01'",
+    "evidence": ""
+   },
+   {
+    "rule": "R12",
+    "severity": "Medium",
+    "file": "(data/cold-room-sensors.csv)",
+    "line": 0,
+    "note": "wildly out-of-range value 9999 in column 'temp' (other readings cluster around 3.3)",
+    "evidence": ""
+   },
+   {
+    "rule": "R12",
+    "severity": "Medium",
+    "file": "(data/cold-room-sensors.csv)",
+    "line": 0,
+    "note": "inconsistent units in one export: C, F (column 'unit')",
+    "evidence": ""
+   },
+   {
+    "rule": "R12",
+    "severity": "Medium",
+    "file": "(data/cold-room-sensors.csv)",
+    "line": 0,
+    "note": "value(s) outside 0-100 in percentage column 'humidity_pct': -12",
+    "evidence": ""
+   }
+  ],
   "llm": {
    "provider": "mock",
    "confidence": 0.92,
    "intent_match": "unknown"
   },
-  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000000020 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 safe\n**Why:** tests pass, no High/Critical findings, confidence 0.92 >= 0.70.\n\n### Summary\nDeterministic mock review of 'Add cold-room sensor export (data file)'. 0 scanner finding(s); tests: passed.\n\n### Tests\n`python3 -m pytest -q`: **passed** \u2014 3 passed, 0 failed, 0 skipped in 0.8s\n\n### Risk f"
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000000020 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** unresolved unknowns: broken input data could not be fully verified (5 R12 sanity finding(s)).\n\n### Summary\nDeterministic mock review of 'Add cold-room sensor export (data file)'. 5 scanner finding(s); tests: passed.\n\n### Tests\n`python3 -m pytest -q`: **passed** \u2014 3 passed, 0 "
  },
  "labels": [
-  "sentry:safe"
+  "sentry:needs-human"
  ],
  "comment_id": null,
  "tokens": 158,
  "cost_usd": 0.0,
- "duration_s": 0.81
+ "duration_s": 0.77
 }

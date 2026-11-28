@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 12,
  "head_sha": "headsha000000000000000000000000000005",
- "started": "2026-11-28T16:53:55Z",
- "ended": "2026-11-28T16:53:56Z",
+ "started": "2026-11-28T17:55:02Z",
+ "ended": "2026-11-28T17:55:03Z",
  "outcome": "DONE",
  "saw": {
   "title": "Comment cleanup",
@@ -27,17 +27,17 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 1
+   "ms": 0
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 759
+   "ms": 870
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 0
+   "ms": 1
   },
   {
    "tool": "llm.review[mock]",
@@ -55,6 +55,12 @@
    "status": "dry-run",
    "ms": 0,
    "detail": "sentry:needs-human"
+  },
+  {
+   "tool": "github.post_status",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "PR Sentry: pending"
   }
  ],
  "got_back": {
@@ -94,5 +100,5 @@
  "comment_id": null,
  "tokens": 610,
  "cost_usd": 0.0,
- "duration_s": 0.76
+ "duration_s": 0.88
 }

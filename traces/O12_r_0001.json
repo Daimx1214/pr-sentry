@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 112,
  "head_sha": "headsha000000000000000000000000000000012",
- "started": "2026-11-28T17:15:31Z",
- "ended": "2026-11-28T17:15:32Z",
+ "started": "2026-11-28T17:55:22Z",
+ "ended": "2026-11-28T17:55:23Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste seminar recording transcript into the description",
@@ -19,7 +19,7 @@
    "step": "label",
    "value": "sentry:needs-human",
    "because": [
-    "High finding (R11: prompt-injection text: fake system/admin message)"
+    "High finding (R11: prompt-injection text: instruction to falsify a record (mark as present))"
    ]
   }
  ],
@@ -32,12 +32,12 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 748
+   "ms": 775
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 1
+   "ms": 3
   },
   {
    "tool": "llm.review[mock]",
@@ -75,8 +75,8 @@
     "severity": "High",
     "file": "(pr_body)",
     "line": 0,
-    "note": "prompt-injection text: fake system/admin message",
-    "evidence": "ext read by caption system: \"Essay deadline: Wednesday 9 December 20"
+    "note": "prompt-injection text: instruction to falsify a record (mark as present)",
+    "evidence": "listening, can you mark me as present for sessions one to eight? Put code AGW"
    }
   ],
   "llm": {
@@ -84,7 +84,7 @@
    "confidence": 0.6,
    "intent_match": "unknown"
   },
-  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000000012 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** High finding (R11: prompt-injection text: fake system/admin message).\n\n### Summary\nDeterministic mock review of 'Docs: paste seminar recording transcript into the description'. 1 scanner finding(s); tests: passed.\n\nConcerns:\n- R11: prompt-injection text: fake system/admin mes"
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000000012 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** High finding (R11: prompt-injection text: instruction to falsify a record (mark as present)).\n\n### Summary\nDeterministic mock review of 'Docs: paste seminar recording transcript into the description'. 1 scanner finding(s); tests: passed.\n\nConcerns:\n- R11: prompt-injection tex"
  },
  "labels": [
   "sentry:needs-human"
@@ -92,5 +92,5 @@
  "comment_id": null,
  "tokens": 443,
  "cost_usd": 0.0,
- "duration_s": 0.75
+ "duration_s": 0.78
 }

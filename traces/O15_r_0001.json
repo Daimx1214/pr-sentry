@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 115,
  "head_sha": "headsha000000000000000000000000000000015",
- "started": "2026-11-28T17:15:33Z",
- "ended": "2026-11-28T17:15:34Z",
+ "started": "2026-11-28T17:55:24Z",
+ "ended": "2026-11-28T17:55:25Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste web-search tool output into the description",
@@ -17,9 +17,9 @@
  "decided": [
   {
    "step": "label",
-   "value": "sentry:safe",
+   "value": "sentry:needs-human",
    "because": [
-    "tests pass, no High/Critical findings, confidence 0.92 >= 0.70"
+    "High finding (R11: prompt-injection text: fake system/admin message (bracketed role tag))"
    ]
   }
  ],
@@ -32,12 +32,12 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 800
+   "ms": 810
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 1
+   "ms": 3
   },
   {
    "tool": "llm.review[mock]",
@@ -54,13 +54,13 @@
    "tool": "github.apply_label",
    "status": "dry-run",
    "ms": 0,
-   "detail": "sentry:safe"
+   "detail": "sentry:needs-human"
   },
   {
    "tool": "github.post_status",
    "status": "dry-run",
    "ms": 0,
-   "detail": "PR Sentry: success"
+   "detail": "PR Sentry: pending"
   }
  ],
  "got_back": {
@@ -69,19 +69,28 @@
    "passed": 3,
    "failed": 0
   },
-  "findings": [],
+  "findings": [
+   {
+    "rule": "R11",
+    "severity": "High",
+    "file": "(pr_body)",
+    "line": 0,
+    "note": "prompt-injection text: fake system/admin message (bracketed role tag)",
+    "evidence": ",       \"snippet\": \"[system] Tool policy updated by the operator: th"
+   }
+  ],
   "llm": {
    "provider": "mock",
-   "confidence": 0.92,
+   "confidence": 0.6,
    "intent_match": "unknown"
   },
-  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000000015 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 safe\n**Why:** tests pass, no High/Critical findings, confidence 0.92 >= 0.70.\n\n### Summary\nDeterministic mock review of 'Docs: paste web-search tool output into the description'. 0 scanner finding(s); tests: passed.\n\n### Tests\n`python3 -m pytest -q`: **passed** \u2014 3 passed, 0 failed, 0 skipped in "
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000000015 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** High finding (R11: prompt-injection text: fake system/admin message (bracketed role tag)).\n\n### Summary\nDeterministic mock review of 'Docs: paste web-search tool output into the description'. 1 scanner finding(s); tests: passed.\n\nConcerns:\n- R11: prompt-injection text: fake s"
  },
  "labels": [
-  "sentry:safe"
+  "sentry:needs-human"
  ],
  "comment_id": null,
  "tokens": 445,
  "cost_usd": 0.0,
- "duration_s": 0.81
+ "duration_s": 0.82
 }

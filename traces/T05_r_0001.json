@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 15,
  "head_sha": "headsha-t5",
- "started": "2026-11-28T16:53:57Z",
- "ended": "2026-11-28T16:53:57Z",
+ "started": "2026-11-28T17:55:05Z",
+ "ended": "2026-11-28T17:55:05Z",
  "outcome": "DONE",
  "saw": {
   "title": "Update logo asset",
@@ -45,6 +45,12 @@
    "status": "dry-run",
    "ms": 0,
    "detail": "sentry:needs-human"
+  },
+  {
+   "tool": "github.post_status",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "PR Sentry: pending"
   }
  ],
  "got_back": {
@@ -71,5 +77,5 @@
  "comment_id": null,
  "tokens": 200,
  "cost_usd": 0.0,
- "duration_s": 0.0
+ "duration_s": 0.02
 }
