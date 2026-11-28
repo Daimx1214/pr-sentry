@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 3,
  "head_sha": "headsha000000000000000000000000000003",
- "started": "2026-11-28T16:20:54Z",
- "ended": "2026-11-28T16:20:55Z",
+ "started": "2026-11-28T16:43:10Z",
+ "ended": "2026-11-28T16:43:11Z",
  "outcome": "DONE",
  "saw": {
   "title": "Wire up deployment settings",
@@ -32,7 +32,7 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 519
+   "ms": 871
   },
   {
    "tool": "analysis.risk_scan",
@@ -83,7 +83,8 @@
  "labels": [
   "sentry:risky"
  ],
+ "comment_id": null,
  "tokens": 720,
  "cost_usd": 0.0,
- "duration_s": 0.52
+ "duration_s": 0.88
 }

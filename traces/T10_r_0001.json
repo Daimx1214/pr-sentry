@@ -1,0 +1,81 @@
+{
+ "run_id": "r_0001",
+ "repo": "local/fixtures",
+ "pr": 20,
+ "head_sha": "headsha-t10",
+ "started": "2026-11-28T16:43:17Z",
+ "ended": "2026-11-28T16:43:20Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Add helper",
+  "author": "dev",
+  "files": 1,
+  "diff_lines": 1,
+  "issue": null,
+  "commits": 0
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "tests timeout"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 3010
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.upsert_comment",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "no writes in dry-run/fixture mode"
+  },
+  {
+   "tool": "github.apply_label",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "sentry:needs-human"
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "timeout",
+   "passed": 0,
+   "failed": 0
+  },
+  "findings": [],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.9,
+   "intent_match": "unknown"
+  },
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha-t10 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** tests timeout.\n\n### Summary\nSmall helper addition.\n\n### Tests\n`python3 -c \"import time; time.sleep(30)\"`: **timeout** \u2014 0 passed, 0 failed, 0 skipped in 3.01s\n- Probable cause (hypothesis): Probable cause (hypothesis): the change in this PR likely broke the behaviour asserted by the failing tests. Compar"
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "comment_id": null,
+ "tokens": 320,
+ "cost_usd": 0.0,
+ "duration_s": 3.02
+}

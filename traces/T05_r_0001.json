@@ -1,0 +1,75 @@
+{
+ "run_id": "r_0001",
+ "repo": "local/fixtures",
+ "pr": 15,
+ "head_sha": "headsha-t5",
+ "started": "2026-11-28T16:43:15Z",
+ "ended": "2026-11-28T16:43:15Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Update logo asset",
+  "author": "designer",
+  "files": 1,
+  "diff_lines": 0,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "tests could not be run"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.upsert_comment",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "no writes in dry-run/fixture mode"
+  },
+  {
+   "tool": "github.apply_label",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "sentry:needs-human"
+  }
+ ],
+ "got_back": {
+  "findings": [
+   {
+    "rule": "R10",
+    "severity": "Low",
+    "file": "assets/logo.png",
+    "line": 0,
+    "note": "binary file changed (not reviewable as text)",
+    "evidence": ""
+   }
+  ],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.9,
+   "intent_match": "unknown"
+  },
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha-t5 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** tests could not be run.\n\n### Summary\nBinary asset change only; nothing reviewable as text.\n\n### Tests\nTests could not be run in the sandbox.\n\n### Risk flags\n| Rule | Severity | Where | Note |\n|------|----------|-------|------|\n| R10 | Low | `assets/logo.png` | binary file changed (not reviewable as text) "
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "comment_id": null,
+ "tokens": 200,
+ "cost_usd": 0.0,
+ "duration_s": 0.0
+}

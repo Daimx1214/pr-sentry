@@ -1,0 +1,33 @@
+{
+ "run_id": "r_0001",
+ "repo": "Daimx1214/pr-sentry-sandbox",
+ "pr": 17,
+ "head_sha": "",
+ "started": "2026-11-28T16:43:15Z",
+ "ended": "2026-11-28T16:43:15Z",
+ "outcome": "FAILED_SAFE",
+ "saw": {},
+ "decided": [
+  {
+   "step": "error",
+   "value": "FAILED_SAFE",
+   "because": [
+    "FetchFailed: simulated GitHub API failure (HTTP 500 after retries)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "context.fetch",
+   "status": "error",
+   "ms": 0,
+   "detail": "FetchFailed: simulated GitHub API failure (HTTP 500 after retries)"
+  }
+ ],
+ "got_back": {},
+ "labels": [],
+ "comment_id": null,
+ "tokens": 0,
+ "cost_usd": 0.0,
+ "duration_s": 0.0
+}

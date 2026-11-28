@@ -1,0 +1,84 @@
+{
+ "run_id": "r_0001",
+ "repo": "local/fixtures",
+ "pr": 1,
+ "head_sha": "headsha000000000000000000000000000001",
+ "started": "2026-11-28T16:43:16Z",
+ "ended": "2026-11-28T16:43:17Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Add slugify() helper for URL generation",
+  "author": "teammate-dev",
+  "files": 2,
+  "diff_lines": 12,
+  "issue": "#3",
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "review",
+   "value": "deterministic-only fallback",
+   "because": [
+    "provider 'broken' failed twice: invalid JSON: {not json"
+   ]
+  },
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "no LLM review available (deterministic-only fallback); a human should confirm"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 754
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "llm.review[broken]",
+   "status": "error",
+   "ms": 0,
+   "detail": "LLMUnavailable: provider 'broken' failed twice: invalid JSON: {not json"
+  },
+  {
+   "tool": "github.upsert_comment",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "no writes in dry-run/fixture mode"
+  },
+  {
+   "tool": "github.apply_label",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "sentry:needs-human"
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "passed",
+   "passed": 3,
+   "failed": 0
+  },
+  "findings": [],
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000001 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** no LLM review available (deterministic-only fallback); a human should confirm.\n\n### Summary\nDeterministic review only (the language model was unavailable). Findings below come from the rule-based scanner and the test run.\n\n### Tests\n`python3 -m pytest -q`: **passed** \u2014 3 passed,"
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "comment_id": null,
+ "tokens": 0,
+ "cost_usd": 0.0,
+ "duration_s": 0.76
+}

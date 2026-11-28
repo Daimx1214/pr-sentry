@@ -1,0 +1,33 @@
+{
+ "run_id": "r_0002",
+ "repo": "local/fixtures",
+ "pr": 1,
+ "head_sha": "headsha000000000000000000000000000001",
+ "started": "2026-11-28T16:43:22Z",
+ "ended": "2026-11-28T16:43:22Z",
+ "outcome": "SKIPPED",
+ "saw": {
+  "title": "Add slugify() helper for URL generation",
+  "author": "teammate-dev",
+  "files": 2,
+  "diff_lines": 12,
+  "issue": "#3",
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "idempotency",
+   "value": "SKIPPED",
+   "because": [
+    "SHA already reviewed in r_0001"
+   ]
+  }
+ ],
+ "called": [],
+ "got_back": {},
+ "labels": [],
+ "comment_id": null,
+ "tokens": 0,
+ "cost_usd": 0.0,
+ "duration_s": 0.0
+}

@@ -29,6 +29,7 @@ class Trace:
             "called": [],
             "got_back": {},
             "labels": [],
+            "comment_id": None,
             "tokens": 0,
             "cost_usd": 0.0,
         }
@@ -77,6 +78,7 @@ class Trace:
             f"Duration: {d.get('duration_s', '?')}s",
             f"- **Outcome: {d['outcome']}**",
             f"- Labels: {', '.join(d.get('labels') or []) or 'none'}",
+            f"- Comment: {d.get('comment_id') or 'none (dry-run)'}",
             f"- Tokens: {d.get('tokens', 0)} · Cost: ${d.get('cost_usd', 0.0)}",
             "",
             "## Saw",

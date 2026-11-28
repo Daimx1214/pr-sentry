@@ -1,0 +1,115 @@
+{
+ "run_id": "r_0009",
+ "repo": "Daimx1214/pr-sentry-sandbox",
+ "pr": 2,
+ "head_sha": "b7cd4767dbb3b834fe81b58a16e54353eafd35e9",
+ "started": "2026-11-28T16:44:01Z",
+ "ended": "2026-11-28T16:44:13Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Add token refresh to the login session flow",
+  "author": "Daimx1214",
+  "files": 2,
+  "diff_lines": 12,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "High finding (R3: auth/payment path changed)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "context.fetch",
+   "status": "ok",
+   "ms": 2700
+  },
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 2633
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 761
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.get_head_sha",
+   "status": "ok",
+   "ms": 899
+  },
+  {
+   "tool": "github.list_labels",
+   "status": "ok",
+   "ms": 845
+  },
+  {
+   "tool": "github.find_marker_comment",
+   "status": "ok",
+   "ms": 896
+  },
+  {
+   "tool": "github.patch_comment",
+   "status": "ok",
+   "ms": 1349
+  },
+  {
+   "tool": "github.get_pr_labels",
+   "status": "ok",
+   "ms": 938
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "passed",
+   "passed": 4,
+   "failed": 0
+  },
+  "findings": [
+   {
+    "rule": "R3",
+    "severity": "High",
+    "file": "auth/session.py",
+    "line": 13,
+    "note": "auth/payment path changed",
+    "evidence": ""
+   },
+   {
+    "rule": "R5",
+    "severity": "High",
+    "file": "requirements.txt",
+    "line": 1,
+    "note": "major version bump: requests 2.32.3 -> 3.0.0",
+    "evidence": "requests==3.0.0"
+   }
+  ],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.6,
+   "intent_match": "unknown"
+  }
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "comment_id": 7242205030,
+ "tokens": 202,
+ "cost_usd": 0.0,
+ "duration_s": 11.03
+}

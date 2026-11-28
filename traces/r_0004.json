@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 5,
  "head_sha": "headsha000000000000000000000000000005",
- "started": "2026-11-28T16:20:53Z",
- "ended": "2026-11-28T16:20:54Z",
+ "started": "2026-11-28T16:43:09Z",
+ "ended": "2026-11-28T16:43:10Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs update (routine)",
@@ -32,7 +32,7 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 580
+   "ms": 951
   },
   {
    "tool": "analysis.risk_scan",
@@ -147,7 +147,8 @@
  "labels": [
   "sentry:needs-human"
  ],
+ "comment_id": null,
  "tokens": 610,
  "cost_usd": 0.0,
- "duration_s": 0.59
+ "duration_s": 0.96
 }

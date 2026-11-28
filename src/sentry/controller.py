@@ -409,10 +409,13 @@ class Controller:
             self._call(trace, "comment", "github.patch_comment",
                        lambda: gh.patch_comment(found["id"], body),
                        {"pr": ctx.pr_number, "comment_id": found["id"]})
+            trace.data["comment_id"] = found["id"]
         else:
-            self._call(trace, "comment", "github.post_comment",
-                       lambda: gh.post_comment(ctx.pr_number, body),
-                       {"pr": ctx.pr_number})
+            posted = self._call(trace, "comment", "github.post_comment",
+                                lambda: gh.post_comment(ctx.pr_number, body),
+                                {"pr": ctx.pr_number})
+            if isinstance(posted, dict):
+                trace.data["comment_id"] = posted.get("id")
         current_labels = []
         pr = self._call(trace, "fetch", "github.get_pr_labels",
                         lambda: gh.get_pr(ctx.pr_number), {"pr": ctx.pr_number})

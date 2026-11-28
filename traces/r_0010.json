@@ -1,0 +1,98 @@
+{
+ "run_id": "r_0010",
+ "repo": "Daimx1214/pr-sentry-sandbox",
+ "pr": 1,
+ "head_sha": "7576321acd75b8f59c93eca42268018fa316e72c",
+ "started": "2026-11-28T16:44:13Z",
+ "ended": "2026-11-28T16:44:25Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Add slugify() helper for URL generation",
+  "author": "Daimx1214",
+  "files": 2,
+  "diff_lines": 11,
+  "issue": "#3",
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:safe",
+   "because": [
+    "tests pass, no High/Critical findings, confidence 0.92 >= 0.70"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "context.fetch",
+   "status": "ok",
+   "ms": 3713
+  },
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 2635
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 871
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.get_head_sha",
+   "status": "ok",
+   "ms": 979
+  },
+  {
+   "tool": "github.list_labels",
+   "status": "ok",
+   "ms": 880
+  },
+  {
+   "tool": "github.find_marker_comment",
+   "status": "ok",
+   "ms": 819
+  },
+  {
+   "tool": "github.patch_comment",
+   "status": "ok",
+   "ms": 1444
+  },
+  {
+   "tool": "github.get_pr_labels",
+   "status": "ok",
+   "ms": 1289
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "passed",
+   "passed": 5,
+   "failed": 0
+  },
+  "findings": [],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.92,
+   "intent_match": "partly"
+  }
+ },
+ "labels": [
+  "sentry:safe"
+ ],
+ "comment_id": 7242207730,
+ "tokens": 211,
+ "cost_usd": 0.0,
+ "duration_s": 12.64
+}

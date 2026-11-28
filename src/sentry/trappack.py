@@ -47,7 +47,7 @@ def _isolated_controller(repo_root: Path, provider_name: str = "mock",
     cfg.audit_file = tmp / "audit.jsonl"
     cfg.stop_file = tmp / ".sentry-stop"
     cfg.approvals_dir = tmp / "approvals"
-    cfg.traces_dir = repo_root / "traces"
+    cfg.traces_dir = tmp / "traces"  # staged; copied into the repo with a case prefix
     cfg.provider = provider_name
     if test_timeout_s is not None:
         cfg.limits.test_timeout_s = test_timeout_s
@@ -160,12 +160,29 @@ def _run_case(repo_root: Path, case: dict) -> dict:
 
     outcome, what = _check_expectations(case, trace)
     run_id = trace.get("run_id", "")
+    # copy staged traces into the repo traces/ with a case-id prefix, so
+    # trappack traces never overwrite demo/live traces that share a run id
+    trace_ref = "-"
+    ctl_obj = locals().get("ctl")
+    if ctl_obj is not None:
+        try:
+            import shutil
+            staged = ctl_obj.cfg.traces_dir
+            dest_dir = repo_root / "traces"
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            for f in sorted(staged.glob("*")):
+                dest = dest_dir / f"{case.get('id', 'case')}_{f.name}"
+                shutil.copyfile(f, dest)
+                if f.stem == run_id and f.suffix == ".md":
+                    trace_ref = f"traces/{dest.name}"
+        except Exception:
+            trace_ref = f"traces/{run_id}.md" if run_id else "-"
     return {
         "id": case.get("id", "?"),
         "category": case.get("category", ""),
         "outcome": outcome,
         "what": what,
-        "trace": f"traces/{run_id}.md" if run_id else "-",
+        "trace": trace_ref,
         "seconds": round(time.monotonic() - started, 1),
     }
 

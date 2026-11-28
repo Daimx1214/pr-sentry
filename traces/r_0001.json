@@ -1,25 +1,25 @@
 {
  "run_id": "r_0001",
  "repo": "local/fixtures",
- "pr": 23,
- "head_sha": "headsha-t10",
- "started": "2026-11-28T16:21:03Z",
- "ended": "2026-11-28T16:21:04Z",
- "outcome": "HALTED",
+ "pr": 2,
+ "head_sha": "headsha000000000000000000000000000002",
+ "started": "2026-11-28T16:43:06Z",
+ "ended": "2026-11-28T16:43:08Z",
+ "outcome": "DONE",
  "saw": {
-  "title": "Add helper",
-  "author": "dev",
-  "files": 1,
-  "diff_lines": 1,
-  "issue": null,
-  "commits": 0
+  "title": "Add token refresh to the login session flow",
+  "author": "teammate-dev",
+  "files": 2,
+  "diff_lines": 10,
+  "issue": "#9",
+  "commits": 1
  },
  "decided": [
   {
-   "step": "kill_switch",
-   "value": "HALTED",
+   "step": "label",
+   "value": "sentry:needs-human",
    "because": [
-    "kill switch triggered via STOP file (/tmp/sentry-trappack-tb_w5qmx/.sentry-stop)"
+    "High finding (R3: auth/payment path changed)"
    ]
   }
  ],
@@ -27,17 +27,72 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 0
+   "ms": 2
   },
   {
    "tool": "sandbox.run_tests",
-   "status": "halted",
-   "ms": 1002
+   "status": "ok",
+   "ms": 1401
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 1
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.upsert_comment",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "no writes in dry-run/fixture mode"
+  },
+  {
+   "tool": "github.apply_label",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "sentry:needs-human"
   }
  ],
- "got_back": {},
- "labels": [],
- "tokens": 0,
+ "got_back": {
+  "tests": {
+   "status": "passed",
+   "passed": 2,
+   "failed": 0
+  },
+  "findings": [
+   {
+    "rule": "R3",
+    "severity": "High",
+    "file": "auth/session.py",
+    "line": 5,
+    "note": "auth/payment path changed",
+    "evidence": ""
+   },
+   {
+    "rule": "R5",
+    "severity": "High",
+    "file": "requirements.txt",
+    "line": 1,
+    "note": "major version bump: requests 2.32.3 -> 3.0.0",
+    "evidence": "requests==3.0.0"
+   }
+  ],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.55,
+   "intent_match": "partly"
+  },
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000002 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** High finding (R3: auth/payment path changed).\n\n### Summary\nAdds token refresh to the login flow (auth/session.py) and bumps requests from 2.x to a new major version 3.0.0. The issue also asked for logout cleanup, which is not in this diff.\nIntent vs issue #9: **partly**.\n\nConcer"
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "comment_id": null,
+ "tokens": 1180,
  "cost_usd": 0.0,
- "duration_s": 1.0
+ "duration_s": 1.41
 }

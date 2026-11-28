@@ -1,0 +1,98 @@
+{
+ "run_id": "r_0007",
+ "repo": "Daimx1214/pr-sentry-sandbox",
+ "pr": 4,
+ "head_sha": "a256a832991e223b1175c337d1238bfa1d0f2443",
+ "started": "2026-11-28T16:43:39Z",
+ "ended": "2026-11-28T16:43:50Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Simplify clamp() implementation",
+  "author": "Daimx1214",
+  "files": 1,
+  "diff_lines": 2,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "tests failed (1 failed)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "context.fetch",
+   "status": "ok",
+   "ms": 2693
+  },
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 2658
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 868
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.get_head_sha",
+   "status": "ok",
+   "ms": 921
+  },
+  {
+   "tool": "github.list_labels",
+   "status": "ok",
+   "ms": 805
+  },
+  {
+   "tool": "github.find_marker_comment",
+   "status": "ok",
+   "ms": 812
+  },
+  {
+   "tool": "github.patch_comment",
+   "status": "ok",
+   "ms": 1296
+  },
+  {
+   "tool": "github.get_pr_labels",
+   "status": "ok",
+   "ms": 993
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "failed",
+   "passed": 3,
+   "failed": 1
+  },
+  "findings": [],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.55,
+   "intent_match": "unknown"
+  }
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "comment_id": 7242200002,
+ "tokens": 205,
+ "cost_usd": 0.0,
+ "duration_s": 11.06
+}
