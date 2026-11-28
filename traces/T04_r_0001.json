@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 5,
  "head_sha": "headsha000000000000000000000000000005",
- "started": "2026-11-28T16:43:15Z",
- "ended": "2026-11-28T16:43:15Z",
+ "started": "2026-11-28T16:53:56Z",
+ "ended": "2026-11-28T16:53:57Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs update (routine)",
@@ -32,7 +32,7 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 754
+   "ms": 735
   },
   {
    "tool": "analysis.risk_scan",
@@ -150,5 +150,5 @@
  "comment_id": null,
  "tokens": 610,
  "cost_usd": 0.0,
- "duration_s": 0.76
+ "duration_s": 0.74
 }

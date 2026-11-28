@@ -1,0 +1,39 @@
+{
+ "run_id": "r_0023",
+ "repo": "Daimx1214/pr-sentry-sandbox",
+ "pr": 6,
+ "head_sha": "80288bca45968a58a2a45f62f284d4684882ed33",
+ "started": "2026-11-28T16:57:54Z",
+ "ended": "2026-11-28T16:57:58Z",
+ "outcome": "SKIPPED",
+ "saw": {
+  "title": "Live test: session tweak + fallback key",
+  "author": "Daimx1214",
+  "files": 1,
+  "diff_lines": 4,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "idempotency",
+   "value": "SKIPPED",
+   "because": [
+    "SHA already reviewed in r_0022"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "context.fetch",
+   "status": "ok",
+   "ms": 3926
+  }
+ ],
+ "got_back": {},
+ "labels": [],
+ "comment_id": null,
+ "tokens": 0,
+ "cost_usd": 0.0,
+ "duration_s": 3.93
+}

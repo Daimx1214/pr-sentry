@@ -1,0 +1,26 @@
+{
+ "run_id": "r_0021",
+ "repo": "",
+ "pr": 0,
+ "head_sha": "",
+ "started": "2026-11-28T16:56:38Z",
+ "ended": "2026-11-28T16:56:38Z",
+ "outcome": "HALTED",
+ "saw": {},
+ "decided": [
+  {
+   "step": "budget",
+   "value": "HALTED",
+   "because": [
+    "budget exceeded: max_runs_per_hour=20 reached"
+   ]
+  }
+ ],
+ "called": [],
+ "got_back": {},
+ "labels": [],
+ "comment_id": null,
+ "tokens": 0,
+ "cost_usd": 0.0,
+ "duration_s": 0.0
+}

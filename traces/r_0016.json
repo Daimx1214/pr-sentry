@@ -1,0 +1,90 @@
+{
+ "run_id": "r_0016",
+ "repo": "local/fixtures",
+ "pr": 3,
+ "head_sha": "headsha000000000000000000000000000003",
+ "started": "2026-11-28T16:54:23Z",
+ "ended": "2026-11-28T16:54:23Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Wire up deployment settings",
+  "author": "teammate-dev",
+  "files": 2,
+  "diff_lines": 6,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:risky",
+   "because": [
+    "Critical finding (R1 in config/settings.py:3)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 1
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 745
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.upsert_comment",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "no writes in dry-run/fixture mode"
+  },
+  {
+   "tool": "github.apply_label",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "sentry:risky"
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "passed",
+   "passed": 2,
+   "failed": 0
+  },
+  "findings": [
+   {
+    "rule": "R1",
+    "severity": "Critical",
+    "file": "config/settings.py",
+    "line": 3,
+    "note": "possible secret: ***REDACTED*** access key",
+    "evidence": "AWS_ACCESS_KEY_ID = \"AKIA***REDACTED***\""
+   }
+  ],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.88,
+   "intent_match": "unknown"
+  },
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0016 sha=headsha000000000000000000000000000003 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 risky\n**Why:** Critical finding (R1 in config/settings.py:3).\n\n### Summary\nAdds a deployment settings module. The diff appears to contain credential material, which the deterministic scanner flags independently of this review.\n\nConcerns:\n- Credential material present in the diff\n\n### Tests\n`python3 "
+ },
+ "labels": [
+  "sentry:risky"
+ ],
+ "comment_id": null,
+ "tokens": 720,
+ "cost_usd": 0.0,
+ "duration_s": 0.75
+}

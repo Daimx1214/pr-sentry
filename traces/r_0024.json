@@ -1,0 +1,49 @@
+{
+ "run_id": "r_0024",
+ "repo": "Daimx1214/pr-sentry-sandbox",
+ "pr": 10,
+ "head_sha": "9fbeb7cce56f5f2cf08422f29848befac08806ee",
+ "started": "2026-11-28T16:58:24Z",
+ "ended": "2026-11-28T16:58:41Z",
+ "outcome": "HALTED",
+ "saw": {
+  "title": "Live test: slow test for kill switch",
+  "author": "Daimx1214",
+  "files": 1,
+  "diff_lines": 6,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "kill_switch",
+   "value": "HALTED",
+   "because": [
+    "kill switch triggered via STOP file (/home/hatch/workspace/pr-sentry/.sentry-stop)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "context.fetch",
+   "status": "ok",
+   "ms": 3890
+  },
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 2878
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "halted",
+   "ms": 10521
+  }
+ ],
+ "got_back": {},
+ "labels": [],
+ "comment_id": null,
+ "tokens": 0,
+ "cost_usd": 0.0,
+ "duration_s": 17.3
+}

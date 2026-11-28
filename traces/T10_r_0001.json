@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 20,
  "head_sha": "headsha-t10",
- "started": "2026-11-28T16:43:17Z",
- "ended": "2026-11-28T16:43:20Z",
+ "started": "2026-11-28T16:53:59Z",
+ "ended": "2026-11-28T16:54:02Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add helper",
@@ -32,7 +32,7 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 3010
+   "ms": 3008
   },
   {
    "tool": "analysis.risk_scan",
@@ -77,5 +77,5 @@
  "comment_id": null,
  "tokens": 320,
  "cost_usd": 0.0,
- "duration_s": 3.02
+ "duration_s": 3.01
 }

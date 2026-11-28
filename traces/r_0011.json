@@ -1,0 +1,120 @@
+{
+ "run_id": "r_0011",
+ "repo": "Daimx1214/pr-sentry-sandbox",
+ "pr": 6,
+ "head_sha": "80288bca45968a58a2a45f62f284d4684882ed33",
+ "started": "2026-11-28T16:51:30Z",
+ "ended": "2026-11-28T16:51:43Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Live test: session tweak + fallback key",
+  "author": "Daimx1214",
+  "files": 1,
+  "diff_lines": 4,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:risky",
+   "because": [
+    "Critical finding (R1 in auth/session.py:16)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "context.fetch",
+   "status": "ok",
+   "ms": 3875
+  },
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 2611
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 839
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.get_head_sha",
+   "status": "ok",
+   "ms": 912
+  },
+  {
+   "tool": "github.list_labels",
+   "status": "ok",
+   "ms": 768
+  },
+  {
+   "tool": "github.find_marker_comment",
+   "status": "ok",
+   "ms": 764
+  },
+  {
+   "tool": "github.post_comment",
+   "status": "ok",
+   "ms": 1132
+  },
+  {
+   "tool": "github.get_pr_labels",
+   "status": "ok",
+   "ms": 1005
+  },
+  {
+   "tool": "github.add_label",
+   "status": "ok",
+   "ms": 1315
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "passed",
+   "passed": 4,
+   "failed": 0
+  },
+  "findings": [
+   {
+    "rule": "R1",
+    "severity": "Critical",
+    "file": "auth/session.py",
+    "line": 16,
+    "note": "possible secret: API secret key (sk-...)",
+    "evidence": "BACKUP_API_KEY = \"***REDACTED***\""
+   },
+   {
+    "rule": "R3",
+    "severity": "High",
+    "file": "auth/session.py",
+    "line": 13,
+    "note": "auth/payment path changed",
+    "evidence": ""
+   }
+  ],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.6,
+   "intent_match": "unknown"
+  }
+ },
+ "labels": [
+  "sentry:risky"
+ ],
+ "comment_id": 7242568952,
+ "tokens": 134,
+ "cost_usd": 0.0,
+ "duration_s": 13.23
+}

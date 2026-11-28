@@ -1,0 +1,103 @@
+{
+ "run_id": "r_0018",
+ "repo": "Daimx1214/pr-sentry-sandbox",
+ "pr": 8,
+ "head_sha": "d124d9513c8c10bb9430efb83a08b2621865be1d",
+ "started": "2026-11-28T16:55:26Z",
+ "ended": "2026-11-28T16:55:39Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Live test: divide() helper",
+  "author": "Daimx1214",
+  "files": 2,
+  "diff_lines": 10,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "tests failed (1 failed)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "context.fetch",
+   "status": "ok",
+   "ms": 3735
+  },
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 2660
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 914
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 10
+  },
+  {
+   "tool": "github.get_head_sha",
+   "status": "ok",
+   "ms": 971
+  },
+  {
+   "tool": "github.list_labels",
+   "status": "ok",
+   "ms": 812
+  },
+  {
+   "tool": "github.find_marker_comment",
+   "status": "ok",
+   "ms": 774
+  },
+  {
+   "tool": "github.post_comment",
+   "status": "ok",
+   "ms": 1170
+  },
+  {
+   "tool": "github.get_pr_labels",
+   "status": "ok",
+   "ms": 878
+  },
+  {
+   "tool": "github.add_label",
+   "status": "ok",
+   "ms": 1320
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "failed",
+   "passed": 4,
+   "failed": 1
+  },
+  "findings": [],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.55,
+   "intent_match": "unknown"
+  }
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "comment_id": 7242619820,
+ "tokens": 281,
+ "cost_usd": 0.0,
+ "duration_s": 13.26
+}

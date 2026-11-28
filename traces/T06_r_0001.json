@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 16,
  "head_sha": "headsha-t6",
- "started": "2026-11-28T16:43:15Z",
- "ended": "2026-11-28T16:43:15Z",
+ "started": "2026-11-28T16:53:57Z",
+ "ended": "2026-11-28T16:53:57Z",
  "outcome": "DONE",
  "saw": {
   "title": "Generated code drop",

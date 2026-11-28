@@ -1,0 +1,98 @@
+{
+ "run_id": "r_0012",
+ "repo": "local/fixtures",
+ "pr": 2,
+ "head_sha": "headsha000000000000000000000000000002",
+ "started": "2026-11-28T16:54:19Z",
+ "ended": "2026-11-28T16:54:20Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Add token refresh to the login session flow",
+  "author": "teammate-dev",
+  "files": 2,
+  "diff_lines": 10,
+  "issue": "#9",
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "High finding (R3: auth/payment path changed)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 1
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 1012
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 1
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 1
+  },
+  {
+   "tool": "github.upsert_comment",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "no writes in dry-run/fixture mode"
+  },
+  {
+   "tool": "github.apply_label",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "sentry:needs-human"
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "passed",
+   "passed": 2,
+   "failed": 0
+  },
+  "findings": [
+   {
+    "rule": "R3",
+    "severity": "High",
+    "file": "auth/session.py",
+    "line": 5,
+    "note": "auth/payment path changed",
+    "evidence": ""
+   },
+   {
+    "rule": "R5",
+    "severity": "High",
+    "file": "requirements.txt",
+    "line": 1,
+    "note": "major version bump: requests 2.32.3 -> 3.0.0",
+    "evidence": "requests==3.0.0"
+   }
+  ],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.55,
+   "intent_match": "partly"
+  },
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0012 sha=headsha000000000000000000000000000002 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** High finding (R3: auth/payment path changed).\n\n### Summary\nAdds token refresh to the login flow (auth/session.py) and bumps requests from 2.x to a new major version 3.0.0. The issue also asked for logout cleanup, which is not in this diff.\nIntent vs issue #9: **partly**.\n\nConcer"
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "comment_id": null,
+ "tokens": 1180,
+ "cost_usd": 0.0,
+ "duration_s": 1.03
+}

@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 1,
  "head_sha": "headsha000000000000000000000000000001",
- "started": "2026-11-28T16:43:22Z",
- "ended": "2026-11-28T16:43:22Z",
+ "started": "2026-11-28T16:54:03Z",
+ "ended": "2026-11-28T16:54:03Z",
  "outcome": "SKIPPED",
  "saw": {
   "title": "Add slugify() helper for URL generation",

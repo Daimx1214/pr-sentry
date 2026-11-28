@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 13,
  "head_sha": "headsha000000000000000000000000000002",
- "started": "2026-11-28T16:43:14Z",
- "ended": "2026-11-28T16:43:15Z",
+ "started": "2026-11-28T16:53:56Z",
+ "ended": "2026-11-28T16:53:56Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add token refresh to the login session flow",
@@ -32,7 +32,7 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 738
+   "ms": 754
   },
   {
    "tool": "analysis.risk_scan",
@@ -94,5 +94,5 @@
  "comment_id": null,
  "tokens": 900,
  "cost_usd": 0.0,
- "duration_s": 0.74
+ "duration_s": 0.76
 }

@@ -75,12 +75,12 @@ def cmd_run(args) -> int:
     ctl, _cfg = _controller(Path.cwd())
     if args.fixture:
         fixture = json.loads(Path(args.fixture).read_text(encoding="utf-8"))
-        result = ctl.run_fixture(fixture, force=True)
+        result = ctl.run_fixture(fixture, force=args.force)
     elif args.pr:
         if ctl.github is None:
             print("live run needs GITHUB_TOKEN and a repo")
             return 1
-        result = ctl.run_live_pr(args.pr, force=True)
+        result = ctl.run_live_pr(args.pr, force=args.force)
     else:
         print("give --pr N or --fixture FILE")
         return 2
@@ -253,6 +253,8 @@ def main(argv: list[str] | None = None) -> int:
     p_run = sub.add_parser("run", help="review one PR (F2)")
     p_run.add_argument("--pr", type=int)
     p_run.add_argument("--fixture", type=str)
+    p_run.add_argument("--force", action="store_true",
+                       help="re-review even if this exact SHA was already reviewed (F3)")
     sub.add_parser("demo", help="run all bundled fixtures offline (F33)")
     sub.add_parser("stop", help="write the STOP file — kill switch (F24)")
     sub.add_parser("reset", help="remove the STOP file (F24)")
