@@ -52,7 +52,7 @@ GitHub token: fine-grained PAT scoped to the single sandbox repo (Pull requests 
 
 - **Mock mode (default):** nothing. No accounts, no keys. `make setup && make demo`.
 - **Live mode:** a GitHub token as above + a throwaway repo (`scripts/seed_sandbox.sh` creates the demo PRs).
-- **Optional:** `KEENABLE_API_KEY` enables the F15 dependency-advisory lookup. Honest note: no Keenable key was available in this project's own environment (the perk credits were claimed, but no API key was ever issued/stored), so the shipped and tested path is the graceful skip — the trace records `keenable: skipped (no API key)` and behaviour is otherwise identical. `WEBHOOK_SECRET` enables the F4 webhook trigger on the dashboard (see README).
+- **Optional:** `KEENABLE_API_KEY` enables the F15 dependency-advisory lookup. Live-verified on 28 Nov 2026: a key (named "pr-sentry") was created in the project's Keenable account and a real lookup through this client returned advisory notes (NVD/Snyk CVE records); the key lives only in the local `.env` and is never committed. Without a key the step degrades gracefully — the trace records `keenable: skipped (no API key)` and behaviour is otherwise identical. `WEBHOOK_SECRET` enables the F4 webhook trigger on the dashboard (see README).
 - Expected run time: ~2–10 s per fixture PR; ~10–40 s per live PR (dominated by the sandbox test run). Token use per run: 0 (mock) to ~2–6k (hosted/local LLM); budget-capped by `.sentry.yml`.
 
 ## Known model limits

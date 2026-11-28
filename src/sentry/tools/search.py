@@ -12,6 +12,8 @@ import re
 
 import httpx
 
+from ..netutil import sanitize_proxy_env
+
 MAX_CALLS = 3
 SEARCH_URL = "https://api.keenable.ai/v1/search"
 
@@ -50,6 +52,7 @@ def packages_from_findings(findings: list[dict],
 
 
 def _search_one(key: str, pkg: str) -> list[dict]:
+    sanitize_proxy_env()  # same proxy-env guard as the GitHub/LLM clients
     resp = httpx.post(
         SEARCH_URL,
         headers={"Authorization": f"Bearer {key}"},

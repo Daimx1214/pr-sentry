@@ -104,6 +104,9 @@ DEP_FIXTURE = {
 
 def test_controller_records_skip_in_trace(tmp_path, monkeypatch):
     monkeypatch.delenv("KEENABLE_API_KEY", raising=False)
+    # load_config() re-reads the repo .env via setdefault, which would
+    # resurrect a real developer key; keep this test hermetic.
+    monkeypatch.setattr("sentry.config.load_dotenv", lambda path: None)
     ctl = make_controller(tmp_path)
     result = ctl.run_fixture(DEP_FIXTURE, force=True)
     assert result["outcome"] == "DONE"

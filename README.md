@@ -59,7 +59,7 @@ Deliveries are HMAC-SHA256 verified (`401` on a bad signature). `opened` / `sync
 
 ### Dependency advisories (optional, F15)
 
-When a PR changes dependencies (scanner rule R5), PR Sentry can look up each changed package (max 3 per run) on Keenable search and attach the top advisory note to the risk table. Set `KEENABLE_API_KEY` in `.env` to enable it. With no key — as in this repo's own environment, where no key was available — the step records `keenable: skipped (no API key)` in the trace and changes nothing else; lookup errors are likewise swallowed and recorded, never fatal.
+When a PR changes dependencies (scanner rule R5), PR Sentry can look up each changed package (max 3 per run) on Keenable search and attach the top advisory note to the risk table. Set `KEENABLE_API_KEY` in `.env` to enable it. With no key the step records `keenable: skipped (no API key)` in the trace and changes nothing else; lookup errors are likewise swallowed and recorded, never fatal. Live-verified on 28 Nov 2026 with the project's own key (kept only in the local `.env`, never committed): a lookup for a changed package returned real advisory notes (NVD and Snyk CVE records).
 
 ### Trivial auto-fix (optional, F22) and broken-data sanity (R12)
 
