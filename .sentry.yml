@@ -1,0 +1,25 @@
+# PR Sentry configuration. See README.md and SAFETY.md.
+repo: Daimx1214/pr-sentry-sandbox   # throwaway sandbox repo ONLY
+mode: watch                          # watch | run | fixture
+poll_seconds: 30
+dry_run: false                       # true in mock/fixture mode: no writes to GitHub
+
+limits:
+  max_diff_lines: 1500
+  max_files: 40
+  test_timeout_s: 120
+  max_runs_per_hour: 20
+  max_comments_per_hour: 20
+  max_tokens_per_run: 20000
+  max_tokens_per_day: 200000
+
+actions:
+  allow: [comment, label, status]
+  deny: [merge, close, approve, force_push, delete_branch, edit_workflow]
+
+tests:
+  command: auto                      # auto | or an explicit command e.g. "pytest -q"
+
+model:
+  provider: mock                     # mock | ollama | gemini (env SENTRY_MODEL_PROVIDER overrides)
+  confidence_threshold: 0.7
