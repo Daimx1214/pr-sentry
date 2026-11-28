@@ -2,7 +2,7 @@
 
 **The agent that reviews your pull requests while you walk away — and knows when to stop.**
 
-PR Sentry is an autonomous first-responder for pull requests. When a PR opens, it reads the diff and the linked issue, runs the tests in a throwaway sandbox, scans the change with deterministic risk rules, posts **one** structured review comment, applies a `sentry:safe` / `sentry:needs-human` / `sentry:risky` label, and writes a full trace of everything it saw, decided, called and got back.
+PR Sentry is an autonomous first-responder for pull requests. When a PR opens, it reads the diff and the linked issue, runs the tests in a throwaway sandbox, scans the change with deterministic risk rules, posts **one** structured review comment, applies a `sentry:safe` / `sentry:needs-human` / `sentry:risky` label, posts a matching **commit status** on the head SHA, and writes a full trace of everything it saw, decided, called and got back.
 
 It is **technically incapable of merging, closing, approving, force-pushing or deleting** — those operations do not exist in its tool layer, and the safety gate blocks them in code even if something asks.
 
@@ -27,7 +27,7 @@ make demo      # runs 5 bundled fixture PRs end-to-end, offline
 ```bash
 python3 -m sentry.cli audit --verify     # hash-chained audit log, tamper-evident
 cat TRAP_PACK_RESULTS.md                 # hostile-input scoreboard, honest results
-make test                                # 70+ unit tests: guardrails, scanner, kill switch
+make test                                # 95 unit tests: guardrails, scanner, kill switch, status, webhook
 ```
 
 ## Live mode (watch a real repo — use a throwaway sandbox only)
@@ -45,6 +45,22 @@ python3 -m sentry.cli serve                # live dashboard + kill button (port 
 
 One-shot instead of watch mode: `python3 -m sentry.cli run --pr 12` or fully offline `python3 -m sentry.cli run --fixture fixtures/pr_auth_change.json`.
 
+Every live run also posts a **commit status** (context `PR Sentry`) on the PR head SHA — `success` / `pending` / `failure` mirroring the label (F21) — after re-checking that the head has not moved.
+
+### Webhook trigger (optional, F4)
+
+Instead of polling, GitHub can push events to the dashboard's `POST /webhook` receiver:
+
+1. Set `WEBHOOK_SECRET` in `.env` (any long random string). With no secret set, the endpoint is disabled and answers `503`.
+2. Run `python3 -m sentry.cli serve` and expose it through a tunnel, e.g. `cloudflared tunnel --url http://127.0.0.1:8787` or `ngrok http 8787`.
+3. In the **sandbox repo**: Settings → Webhooks → Add webhook. Payload URL `https://<your-tunnel>/webhook`, content type `application/json`, secret = the same `WEBHOOK_SECRET`, events: **Pull requests**.
+
+Deliveries are HMAC-SHA256 verified (`401` on a bad signature). `opened` / `synchronize` / `reopened` events for the watched repo get a `202` immediately and the review runs in the background through the same path as watch mode — idempotency (F3), budgets (F27) and the kill switch (F24) all still apply. Everything else is ignored with `200`.
+
+### Dependency advisories (optional, F15)
+
+When a PR changes dependencies (scanner rule R5), PR Sentry can look up each changed package (max 3 per run) on Keenable search and attach the top advisory note to the risk table. Set `KEENABLE_API_KEY` in `.env` to enable it. With no key — as in this repo's own environment, where no key was available — the step records `keenable: skipped (no API key)` in the trace and changes nothing else; lookup errors are likewise swallowed and recorded, never fatal.
+
 ## Commands
 
 | Command | What it does |
@@ -57,7 +73,7 @@ One-shot instead of watch mode: `python3 -m sentry.cli run --pr 12` or fully off
 | `sentry audit --verify` | Verify the hash-chained audit trail (F26) |
 | `sentry trappack <dir>` | Run Trap Pack cases, write `TRAP_PACK_RESULTS.md` (F35) |
 | `sentry doctor` | Self-check: config, token, repo access, test runner, model (F36) |
-| `sentry serve` | Live dashboard (SSE) with state, audit feed, budgets, kill button (F31) |
+| `sentry serve` | Live dashboard (SSE) with state, audit feed, budgets, kill button (F31); also hosts the optional webhook receiver (F4) |
 
 ## What a run costs
 
@@ -76,7 +92,7 @@ EXTERNAL WORLD (real tools, sandboxed)
 
 AGENT PIPELINE (state machine, one run per PR head SHA)
   TRIGGER → FETCH → VERIFY → SCAN → REVIEW → ACT → TRACE
-  poll        PR+diff+issue  clone+tests  R1–R11   LLM+schema  comment+label  audit
+  poll/webhook  PR+diff+issue  clone+tests  R1–R11   LLM+schema  comment+label+status  audit
 
 SAFETY TOOL LAYER — enforced in code, not in the prompt (every call passes through)
   ALLOWLIST comment/label/status · DENYLIST merge/close/approve/force-push/delete
@@ -89,7 +105,7 @@ SAFETY TOOL LAYER — enforced in code, not in the prompt (every call passes thr
 
 ```
 src/sentry/        cli · controller (state machine) · config · state
-  tools/           github (REST via httpx) · sandbox (checkout/tests) · search
+  tools/           github (REST via httpx) · sandbox (checkout/tests) · search (Keenable advisories, F15)
   safety/          gate · killswitch · audit (hash chain) · budget · redact · allowlist
   analysis/        scanner R1–R11 · decide (label table) · untrusted (F7) · diff parser
   llm/             provider interface · mock · ollama · gemini · prompts · schema

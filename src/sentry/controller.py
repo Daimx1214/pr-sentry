@@ -32,6 +32,15 @@ from .safety.gate import Gate
 from .safety.killswitch import KillSwitch
 from .state import State
 from .tools import sandbox
+from .tools import search as keenable_search
+
+# F21 — commit status posted on the PR head SHA after the label decision.
+STATUS_CONTEXT = "PR Sentry"
+STATUS_BY_LABEL = {
+    "safe": ("success", "PR Sentry: safe (not an approval)"),
+    "needs-human": ("pending", "PR Sentry: needs a human look"),
+    "risky": ("failure", "PR Sentry: risky findings"),
+}
 
 HIGH_RISK_PATH_HINTS = ("migration", "alembic", ".sql", "auth", "login", "session",
                         "jwt", "oauth", "password", "stripe", "payment", "billing",
@@ -271,6 +280,20 @@ class Controller:
             finding_dicts = [f.to_dict() for f in findings]
             trace.got_back(findings=finding_dicts)
 
+            # ---------- ADVISORIES (F15, bounded, never blocks) ----------
+            if any(f["rule"] == "R5" for f in finding_dicts):
+                adv = self._call(trace, "fetch", "search.keenable_advisories",
+                                 lambda: keenable_search.collect_advisories(finding_dicts),
+                                 {"max_calls": keenable_search.MAX_CALLS})
+                trace.got_back(keenable=adv["status"], advisories=adv["notes"])
+                by_pkg: dict[str, list[dict]] = {}
+                for n in adv["notes"]:
+                    by_pkg.setdefault(n["package"], []).append(n)
+                for f in finding_dicts:
+                    pkg = keenable_search.package_name(f)
+                    for n in by_pkg.get(pkg or "", []):
+                        f["note"] += f" — advisory: {n['title']} ({n['url']})"
+
             # ---------- REVIEW (F16/F17/F12) ----------
             self.gate.bind(run_id, "REVIEW")
             self.kill.check()
@@ -318,19 +341,23 @@ class Controller:
             trace.decided("label", label_name, reasons)
             trace.data["labels"] = [label_name]
 
-            # ---------- ACT (F19/F20) ----------
+            # ---------- ACT (F19/F20/F21) ----------
             self.gate.bind(run_id, "ACT")
             self.kill.check()
             duration = time.monotonic() - trace._t0
+            status_state = STATUS_BY_LABEL[label_key][0]
             body = comment_mod.render(
                 run_id, ctx.head_sha, label_key, reasons, review, tests,
                 finding_dicts, diagnosis,
                 ctx.issue["number"] if ctx.issue else None,
-                tokens, duration, partial_review=partial)
+                tokens, duration, partial_review=partial,
+                commit_status=status_state if not dry_run else None)
             if dry_run:
                 trace.called("github.upsert_comment", "dry-run", 0,
                              "no writes in dry-run/fixture mode")
                 trace.called("github.apply_label", "dry-run", 0, label_name)
+                trace.called("github.post_status", "dry-run", 0,
+                             f"{STATUS_CONTEXT}: {status_state}")
                 trace.got_back(comment_preview=body[:400])
             else:
                 # stale-SHA rule: re-read head before writing
@@ -342,6 +369,8 @@ class Controller:
                 if current is not None and current != ctx.head_sha:
                     raise StaleSha(ctx.head_sha, current)
                 self._apply_comment_and_label(trace, ctx, body, label_key)
+                if self.github is not None:
+                    self._apply_status(trace, ctx, label_key)
 
             outcome = "DONE"
             self.state.record_run(ctx.repo, ctx.pr_number, ctx.head_sha,
@@ -429,3 +458,48 @@ class Controller:
             self._call(trace, "label", "github.add_label",
                        lambda: gh.add_label(ctx.pr_number, label_name),
                        {"pr": ctx.pr_number, "label": label_name})
+
+    # ------------------------------------------------------------------
+    def _apply_status(self, trace: Trace, ctx: RunContext, label_key: str) -> None:
+        """F21 — commit status on the head SHA, through the Gate.
+
+        The stale-SHA rule applies to this write too: the head is re-read
+        first, and if it moved, the status is aborted (recorded, not
+        posted) — the next sweep reviews the new head. A failed status
+        post is recorded in the trace but never fails a run whose comment
+        and label already landed; a kill-switch halt still wins.
+        """
+        state, description = STATUS_BY_LABEL[label_key]
+        try:
+            current = self._call(trace, "fetch", "github.get_head_sha",
+                                 lambda: self.github.get_head_sha(ctx.pr_number),
+                                 {"pr": ctx.pr_number})
+            if current != ctx.head_sha:
+                trace.called("github.post_status", "skipped", 0,
+                             f"head moved {ctx.head_sha[:8]} -> {current[:8]}; "
+                             "status aborted (stale-SHA rule)")
+                trace.decided("stale_sha", "status skipped",
+                              ["head SHA changed before the status write; "
+                               "status aborted, comment/label already applied"])
+                self.audit.append(trace.data["run_id"], "ACT", "agent",
+                                  "status_stale_skip",
+                                  {"pr": ctx.pr_number, "sha": ctx.head_sha[:12]},
+                                  verdict="allowed",
+                                  result="status aborted: head SHA moved")
+                return
+            self._call(trace, "status", "github.post_status",
+                       lambda: self.github.post_status(ctx.head_sha, state,
+                                                       STATUS_CONTEXT, description),
+                       {"pr": ctx.pr_number, "sha": ctx.head_sha[:12],
+                        "state": state, "context": STATUS_CONTEXT})
+            trace.data["commit_status"] = {"context": STATUS_CONTEXT,
+                                            "state": state,
+                                            "description": description}
+            trace.decided("commit_status", f"{STATUS_CONTEXT}: {state}",
+                          [f"label sentry:{label_key} maps to status '{state}'"])
+        except Halted:
+            raise
+        except Exception as exc:
+            trace.decided("commit_status", "post failed",
+                          [f"{type(exc).__name__}: {exc}",
+                           "comment and label already applied; run continues"])

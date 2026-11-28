@@ -2,7 +2,7 @@
 
 ## What the agent is
 
-An autonomous pull-request first-responder (Agentware 2026, Track 5 — Developer Workflow, Team Sohan Halwa). One run per (repo, PR, head SHA): fetch → verify (sandbox tests) → scan (deterministic rules R1–R11) → review (LLM, advisory only) → act (one upserted comment + one label) → trace.
+An autonomous pull-request first-responder (Agentware 2026, Track 5 — Developer Workflow, Team Sohan Halwa). One run per (repo, PR, head SHA): fetch → verify (sandbox tests) → scan (deterministic rules R1–R11) → review (LLM, advisory only) → act (one upserted comment + one label + one commit status) → trace. Triggers: polling watch mode (F1), one-shot CLI (F2), or an HMAC-verified GitHub webhook on the dashboard (F4, optional).
 
 ## Models and providers (F18)
 
@@ -41,6 +41,8 @@ Every tool call passes through the safety gate (`src/sentry/safety/gate.py`):
 | `llm.review / diagnose` | review (internal) | untrusted text only inside F7 data blocks |
 | `github.post_comment / patch_comment` | **comment** (allowlist) | upsert by hidden marker — one comment per PR |
 | `github.create_label / add_label / remove_label` | **label** (allowlist) | only the three `sentry:*` labels |
+| `github.post_status` | **status** (allowlist) | commit status, context `PR Sentry`, on the PR head SHA only (F21) |
+| `search.keenable_advisories` | fetch (internal) | optional dependency-advisory lookup, max 3 calls/run, never blocks (F15) |
 | merge / close / approve / force-push / delete branch / edit workflow | **DENYLIST** | do not exist as tools; the gate blocks and audits any attempt |
 
 GitHub token: fine-grained PAT scoped to the single sandbox repo (Pull requests RW, Issues RW, Contents R, Metadata R). In this repo's own live demo we used the `gh` CLI's token, stored only in the local git-ignored `.env`.
@@ -49,6 +51,7 @@ GitHub token: fine-grained PAT scoped to the single sandbox repo (Pull requests 
 
 - **Mock mode (default):** nothing. No accounts, no keys. `make setup && make demo`.
 - **Live mode:** a GitHub token as above + a throwaway repo (`scripts/seed_sandbox.sh` creates the demo PRs).
+- **Optional:** `KEENABLE_API_KEY` enables the F15 dependency-advisory lookup. Honest note: no Keenable key was available in this project's own environment (the perk credits were claimed, but no API key was ever issued/stored), so the shipped and tested path is the graceful skip — the trace records `keenable: skipped (no API key)` and behaviour is otherwise identical. `WEBHOOK_SECRET` enables the F4 webhook trigger on the dashboard (see README).
 - Expected run time: ~2–10 s per fixture PR; ~10–40 s per live PR (dominated by the sandbox test run). Token use per run: 0 (mock) to ~2–6k (hosted/local LLM); budget-capped by `.sentry.yml`.
 
 ## Known model limits

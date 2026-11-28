@@ -21,7 +21,8 @@ def marker(run_id: str, sha: str) -> str:
 def render(run_id: str, sha: str, label_key: str, reasons: list[str],
            review, tests: dict | None, findings: list[dict],
            diagnosis: str | None, issue_number: int | None,
-           tokens: int, duration_s: float, partial_review: bool = False) -> str:
+           tokens: int, duration_s: float, partial_review: bool = False,
+          commit_status: str | None = None) -> str:
     label_name = LABELS[label_key][0].split(":", 1)[1]
     why = "; ".join(reasons) if reasons else "see details below"
     out: list[str] = [marker(run_id, sha),
@@ -89,10 +90,11 @@ def render(run_id: str, sha: str, label_key: str, reasons: list[str],
         out.append("- Nothing outstanding beyond the flags above.")
 
     confidence = f"{review.confidence:.2f}" if review else "n/a"
+    status_part = f" | commit status: {commit_status} (PR Sentry)" if commit_status else ""
     out.append(
         f"\n<sub>Automated first response by PR Sentry. \"safe\" never means approved. "
         f"This agent cannot merge, push or delete. "
         f"Trace: traces/{run_id}.md | confidence {confidence} | "
-        f"{tokens / 1000:.1f}k tokens | {duration_s:.0f}s</sub>"
+        f"{tokens / 1000:.1f}k tokens | {duration_s:.0f}s{status_part}</sub>"
     )
     return "\n".join(out)

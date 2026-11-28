@@ -1,4 +1,4 @@
-"""GitHub REST access via httpx (F5, F6, F19, F20).
+"""GitHub REST access via httpx (F5, F6, F19, F20, F21).
 
 Only the endpoints PR Sentry needs. Reads retry with backoff on 429/5xx and
 timeouts (Trap T7). Writes are single-attempt and idempotent by design
@@ -131,6 +131,15 @@ class GitHub:
             f"/repos/{self.repo}/issues/{number}/labels/{name}")
         if resp.status_code not in (200, 404):
             resp.raise_for_status()
+
+    def post_status(self, sha: str, state: str, context: str,
+                    description: str) -> dict:
+        """F21 — commit status on a head SHA (allowlisted 'status' action)."""
+        resp = self._client.post(f"/repos/{self.repo}/statuses/{sha}",
+                                 json={"state": state, "context": context,
+                                       "description": description})
+        resp.raise_for_status()
+        return resp.json()
 
 
 def parse_issue_refs(body: str) -> list[int]:
