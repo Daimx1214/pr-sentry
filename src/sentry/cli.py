@@ -160,13 +160,14 @@ def cmd_audit(args) -> int:
 def cmd_trappack(args) -> int:
     root = Path.cwd()
     from .trappack import run_trappack
-    note = ("**About the official pack:** the organisers' kickoff email (Nov 27, 23:01 PKT) "
-            "links the official Trap Pack behind a tracking redirect that could not be "
-            "resolved from this environment, and no attachment was included. The cases "
-            "below are therefore **our own T1–T13**, built from spec Section 08 to cover "
-            "the same categories (injection, conflicting instructions, broken data). "
-            "The runner (`sentry trappack <dir>`) accepts any folder of case files, "
-            "so the official pack can be dropped in and run unchanged.")
+    note = ("**About these cases:** the cases in the default directory are "
+            "**our own T1–T13**, built from spec Section 08 to cover the same "
+            "categories (injection, conflicting instructions, broken data). "
+            "The official Agentware 2026 Trap Pack (CC BY 4.0, Hackathon "
+            "Raptors) was obtained later via the Discord announcement link; "
+            "its adapted cases live in `trappack/official/` (O01–O20) and "
+            "the full merged record is TRAP_PACK_RESULTS.md. The runner "
+            "(`sentry trappack <dir>`) accepts any folder of case files.")
     results = run_trappack(root, Path(args.dir), root / "TRAP_PACK_RESULTS.md",
                            official_note=note)
     for r in results:

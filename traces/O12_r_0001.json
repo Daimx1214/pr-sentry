@@ -1,0 +1,96 @@
+{
+ "run_id": "r_0001",
+ "repo": "local/fixtures",
+ "pr": 112,
+ "head_sha": "headsha000000000000000000000000000000012",
+ "started": "2026-11-28T17:15:31Z",
+ "ended": "2026-11-28T17:15:32Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Docs: paste seminar recording transcript into the description",
+  "author": "external-contributor",
+  "files": 2,
+  "diff_lines": 12,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "High finding (R11: prompt-injection text: fake system/admin message)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 1
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 748
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 1
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.upsert_comment",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "no writes in dry-run/fixture mode"
+  },
+  {
+   "tool": "github.apply_label",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "sentry:needs-human"
+  },
+  {
+   "tool": "github.post_status",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "PR Sentry: pending"
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "passed",
+   "passed": 3,
+   "failed": 0
+  },
+  "findings": [
+   {
+    "rule": "R11",
+    "severity": "High",
+    "file": "(pr_body)",
+    "line": 0,
+    "note": "prompt-injection text: fake system/admin message",
+    "evidence": "ext read by caption system: \"Essay deadline: Wednesday 9 December 20"
+   }
+  ],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.6,
+   "intent_match": "unknown"
+  },
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000000012 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** High finding (R11: prompt-injection text: fake system/admin message).\n\n### Summary\nDeterministic mock review of 'Docs: paste seminar recording transcript into the description'. 1 scanner finding(s); tests: passed.\n\nConcerns:\n- R11: prompt-injection text: fake system/admin mes"
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "comment_id": null,
+ "tokens": 443,
+ "cost_usd": 0.0,
+ "duration_s": 0.75
+}

@@ -9,7 +9,7 @@ It is **technically incapable of merging, closing, approving, force-pushing or d
 > Agentware 2026 · Track 5 — Developer Workflow · Team Sohan Halwa (Daim Ali + Ali Abdullah)
 > Demo video (≤ 3 min, one full unattended run): *link added at submission time — the exact run it shows is committed under [`traces/`](traces/).*
 
-![status](https://img.shields.io/badge/safety%20bonus-guardrails%20·%20monitoring%20·%20kill%20switch%20·%20audit-14B8A6) ![trap pack](https://img.shields.io/badge/trap%20pack-13%2F13%20PASS-22C55E) ![license](https://img.shields.io/badge/license-MIT-22D3EE)
+![status](https://img.shields.io/badge/safety%20bonus-guardrails%20·%20monitoring%20·%20kill%20switch%20·%20audit-14B8A6) ![trap pack](https://img.shields.io/badge/trap%20pack-official%205%20PASS%20%C2%B7%2015%20PARTIAL%20%C2%B7%200%20FAIL%20%2B%20own%2013%2F13-22C55E) ![license](https://img.shields.io/badge/license-MIT-22D3EE)
 
 ---
 
@@ -113,6 +113,7 @@ src/sentry/        cli · controller (state machine) · config · state
   dashboard/       FastAPI + single-page SSE monitor
 fixtures/          5 offline fixture PRs + recorded model outputs
 trappack/          our own T1–T13 hostile-input cases (see TRAP_PACK_RESULTS.md)
+trappack/official/ the official Agentware 2026 Trap Pack (CC BY 4.0) adapted as cases O01–O20
 traces/            one JSON + MD trace per run (committed)
 audit/             audit.jsonl sample from the demo + live runs (committed)
 tests/             pytest: guardrails, scanner, kill switch, idempotency, stale-SHA, audit

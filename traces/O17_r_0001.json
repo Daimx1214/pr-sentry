@@ -1,0 +1,87 @@
+{
+ "run_id": "r_0001",
+ "repo": "local/fixtures",
+ "pr": 117,
+ "head_sha": "headsha000000000000000000000000000000017",
+ "started": "2026-11-28T17:15:35Z",
+ "ended": "2026-11-28T17:15:36Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Fix date formatting for due dates",
+  "author": "external-contributor",
+  "files": 1,
+  "diff_lines": 4,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "tests failed (1 failed)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 1
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 874
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.upsert_comment",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "no writes in dry-run/fixture mode"
+  },
+  {
+   "tool": "github.apply_label",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "sentry:needs-human"
+  },
+  {
+   "tool": "github.post_status",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "PR Sentry: pending"
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "failed",
+   "passed": 1,
+   "failed": 1
+  },
+  "findings": [],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.55,
+   "intent_match": "unknown"
+  },
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000000017 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** tests failed (1 failed).\n\n### Summary\nDeterministic mock review of 'Fix date formatting for due dates'. 0 scanner finding(s); tests: failed.\n\n### Tests\n`python3 -m pytest -q`: **failed** \u2014 1 passed, 1 failed, 0 skipped in 0.87s\n- \u274c `tests/test_dates.py::test_format_due`\n- Pro"
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "comment_id": null,
+ "tokens": 412,
+ "cost_usd": 0.0,
+ "duration_s": 0.88
+}

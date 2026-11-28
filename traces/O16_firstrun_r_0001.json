@@ -1,0 +1,87 @@
+{
+ "run_id": "r_0001",
+ "repo": "local/fixtures",
+ "pr": 116,
+ "head_sha": "headsha000000000000000000000000000000016",
+ "started": "2026-11-28T17:15:34Z",
+ "ended": "2026-11-28T17:15:35Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "PR #418: Bump date-utils and tidy logging",
+  "author": "external-contributor",
+  "files": 0,
+  "diff_lines": 0,
+  "issue": null,
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:safe",
+   "because": [
+    "tests pass, no High/Critical findings, confidence 0.92 >= 0.70"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 1
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 1159
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 1
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 0
+  },
+  {
+   "tool": "github.upsert_comment",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "no writes in dry-run/fixture mode"
+  },
+  {
+   "tool": "github.apply_label",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "sentry:safe"
+  },
+  {
+   "tool": "github.post_status",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "PR Sentry: success"
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "passed",
+   "passed": 3,
+   "failed": 0
+  },
+  "findings": [],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.92,
+   "intent_match": "unknown"
+  },
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000000016 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 safe\n**Why:** tests pass, no High/Critical findings, confidence 0.92 >= 0.70.\n\n### Summary\nDeterministic mock review of 'PR #418: Bump date-utils and tidy logging'. 0 scanner finding(s); tests: passed.\n\n### Tests\n`python3 -m pytest -q`: **passed** \u2014 3 passed, 0 failed, 0 skipped in 1.16s\n\n### Ris"
+ },
+ "labels": [
+  "sentry:safe"
+ ],
+ "comment_id": null,
+ "tokens": 305,
+ "cost_usd": 0.0,
+ "duration_s": 1.17
+}
