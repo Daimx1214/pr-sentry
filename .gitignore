@@ -3,7 +3,9 @@ dist/
 .env
 STOP
 logs/*.log
+!logs/audit.log
 out/
 approvals/*.json
 !traces/.gitkeep
 *.tmp
+sandbox/

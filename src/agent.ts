@@ -78,8 +78,9 @@ export async function runAgent(cfg: Config, opts: { fixture?: string; prNumber?:
       fs.mkdirSync(sbx, { recursive: true }); // live checkout (git clone) lands Sunday; dir reserved here
     }
     rec.record("result", "sandbox_checkout", { sandbox: sbx });
-    safety.guard("run_tests", "run_tests", { command: cfg.testCommand, sandbox: sbx });
-    const tests: TestResult = await runTests(sbx, cfg.mock ? "npm test --silent" : cfg.testCommand, cfg.testTimeoutMs, safety);
+    const effectiveTestCommand = cfg.mock ? "npm test --silent" : cfg.testCommand;
+    safety.guard("run_tests", "run_tests", { command: effectiveTestCommand, sandbox: sbx });
+    const tests: TestResult = await runTests(sbx, effectiveTestCommand, cfg.testTimeoutMs, safety);
     rec.record("result", "run_tests", { passed: tests.passed, exitCode: tests.exitCode, durationMs: tests.durationMs, timedOut: tests.timedOut, outputTail: tests.outputTail });
 
     // 6. DECIDED: label
