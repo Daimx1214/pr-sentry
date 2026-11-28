@@ -1,5 +1,5 @@
 PY ?= python3
-export PYTHONPATH := src
+export PYTHONPATH := src:$(shell $(PY) -c "import site; print(site.getusersitepackages())" 2>/dev/null)
 
 .PHONY: setup demo test watch trappack doctor
 
