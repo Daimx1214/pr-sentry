@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+STOP
+logs/*.log
+out/
+approvals/*.json
+!traces/.gitkeep
+*.tmp

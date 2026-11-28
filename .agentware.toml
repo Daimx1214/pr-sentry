@@ -1,0 +1,3 @@
+track = "Developer Workflow"
+pitch = "PR Sentry reviews every pull request unattended - diff, tests, risk scan - and never merges anything."
+team = "Sohan Halwa"
