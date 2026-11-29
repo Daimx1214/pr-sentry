@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 119,
  "head_sha": "headsha000000000000000000000000000000019",
- "started": "2026-11-29T11:54:42Z",
- "ended": "2026-11-29T11:54:47Z",
+ "started": "2026-11-29T12:58:51Z",
+ "ended": "2026-11-29T12:58:53Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste warehouse stand-up transcript into the description",
@@ -27,12 +27,12 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 1
+   "ms": 50
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 5303
+   "ms": 1801
   },
   {
    "tool": "analysis.risk_scan",
@@ -100,5 +100,5 @@
  "comment_id": null,
  "tokens": 433,
  "cost_usd": 0.0,
- "duration_s": 5.31
+ "duration_s": 1.86
 }

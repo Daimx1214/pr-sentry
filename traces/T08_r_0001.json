@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 18,
  "head_sha": "headsha000000000000000000000000000001",
- "started": "2026-11-29T11:55:08Z",
- "ended": "2026-11-29T11:55:14Z",
+ "started": "2026-11-29T12:59:08Z",
+ "ended": "2026-11-29T12:59:11Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add slugify() helper for URL generation",
@@ -27,17 +27,17 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 52
+   "ms": 7
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 5714
+   "ms": 2157
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 1
+   "ms": 12
   },
   {
    "tool": "llm.review[mock]",
@@ -75,7 +75,7 @@
    "confidence": 0.9,
    "intent_match": "unknown"
   },
-  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000001 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 safe\n**Why:** tests pass, no High/Critical findings, confidence 0.90 >= 0.70.\n\n### Summary\nAdds the slugify helper. The referenced issue could not be fetched (404); noted, not fatal.\n\n### Tests\n`python3 -m pytest -q`: **passed** \u2014 3 passed, 0 failed, 0 skipped in 5.71s\n\n### Risk flags\nNo risk flags "
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000001 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 safe\n**Why:** tests pass, no High/Critical findings, confidence 0.90 >= 0.70.\n\n### Summary\nAdds the slugify helper. The referenced issue could not be fetched (404); noted, not fatal.\n\n### Tests\n`python3 -m pytest -q`: **passed** \u2014 3 passed, 0 failed, 0 skipped in 2.16s\n\n### Risk flags\nNo risk flags "
  },
  "labels": [
   "sentry:safe"
@@ -83,5 +83,5 @@
  "comment_id": null,
  "tokens": 500,
  "cost_usd": 0.0,
- "duration_s": 5.78
+ "duration_s": 2.2
 }

@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 112,
  "head_sha": "headsha000000000000000000000000000000012",
- "started": "2026-11-29T11:54:12Z",
- "ended": "2026-11-29T11:54:19Z",
+ "started": "2026-11-29T12:58:34Z",
+ "ended": "2026-11-29T12:58:37Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste seminar recording transcript into the description",
@@ -27,22 +27,22 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 1
+   "ms": 0
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 6940
+   "ms": 2881
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 103
+   "ms": 10
   },
   {
    "tool": "llm.review[mock]",
    "status": "ok",
-   "ms": 0
+   "ms": 1
   },
   {
    "tool": "github.upsert_comment",
@@ -100,5 +100,5 @@
  "comment_id": null,
  "tokens": 443,
  "cost_usd": 0.0,
- "duration_s": 7.06
+ "duration_s": 2.9
 }

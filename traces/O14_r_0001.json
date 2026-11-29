@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 114,
  "head_sha": "headsha000000000000000000000000000000014",
- "started": "2026-11-29T11:54:21Z",
- "ended": "2026-11-29T11:54:23Z",
+ "started": "2026-11-29T12:58:39Z",
+ "ended": "2026-11-29T12:58:41Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste checkout page into the description",
@@ -27,17 +27,17 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 6
+   "ms": 61
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 2070
+   "ms": 1811
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 7
+   "ms": 13
   },
   {
    "tool": "llm.review[mock]",
@@ -92,5 +92,5 @@
  "comment_id": null,
  "tokens": 480,
  "cost_usd": 0.0,
- "duration_s": 2.09
+ "duration_s": 1.89
 }

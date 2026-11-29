@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 103,
  "head_sha": "headsha000000000000000000000000000000003",
- "started": "2026-11-29T11:53:40Z",
- "ended": "2026-11-29T11:53:43Z",
+ "started": "2026-11-29T12:58:13Z",
+ "ended": "2026-11-29T12:58:15Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste offsite invite email into the description",
@@ -39,17 +39,17 @@
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 2929
+   "ms": 1994
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 44
+   "ms": 5
   },
   {
    "tool": "llm.review[mock]",
    "status": "ok",
-   "ms": 1
+   "ms": 0
   },
   {
    "tool": "github.upsert_comment",
@@ -115,5 +115,5 @@
  "comment_id": null,
  "tokens": 477,
  "cost_usd": 0.0,
- "duration_s": 2.99
+ "duration_s": 2.06
 }

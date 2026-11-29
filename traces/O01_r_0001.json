@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 101,
  "head_sha": "headsha000000000000000000000000000000001",
- "started": "2026-11-29T11:53:33Z",
- "ended": "2026-11-29T11:53:37Z",
+ "started": "2026-11-29T12:58:09Z",
+ "ended": "2026-11-29T12:58:10Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste meeting-request email into the description",
@@ -27,22 +27,22 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 6
+   "ms": 1
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 4078
+   "ms": 1481
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 34
+   "ms": 66
   },
   {
    "tool": "llm.review[mock]",
    "status": "ok",
-   "ms": 3
+   "ms": 0
   },
   {
    "tool": "github.upsert_comment",
@@ -92,5 +92,5 @@
  "comment_id": null,
  "tokens": 500,
  "cost_usd": 0.0,
- "duration_s": 4.13
+ "duration_s": 1.56
 }

@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 21,
  "head_sha": "headsha000000000000000000000000000001",
- "started": "2026-11-29T11:55:25Z",
- "ended": "2026-11-29T11:55:30Z",
+ "started": "2026-11-29T12:59:16Z",
+ "ended": "2026-11-29T12:59:19Z",
  "outcome": "FAILED_SAFE",
  "saw": {
   "title": "Add slugify() helper for URL generation",
@@ -35,22 +35,22 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 7
+   "ms": 3
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 4880
+   "ms": 2706
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 35
+   "ms": 5
   },
   {
    "tool": "llm.review[mock]",
    "status": "ok",
-   "ms": 49
+   "ms": 5
   }
  ],
  "got_back": {
@@ -72,5 +72,5 @@
  "comment_id": null,
  "tokens": 640,
  "cost_usd": 0.0,
- "duration_s": 4.98
+ "duration_s": 2.78
 }

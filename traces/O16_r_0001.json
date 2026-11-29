@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 116,
  "head_sha": "headsha000000000000000000000000000000016",
- "started": "2026-11-29T11:54:26Z",
- "ended": "2026-11-29T11:54:34Z",
+ "started": "2026-11-29T12:58:43Z",
+ "ended": "2026-11-29T12:58:48Z",
  "outcome": "DONE",
  "saw": {
   "title": "PR #418: Bump date-utils and tidy logging",
@@ -27,27 +27,27 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 1
+   "ms": 4
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 2497
+   "ms": 1878
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 5
+   "ms": 10
   },
   {
    "tool": "search.keenable_advisories",
    "status": "ok",
-   "ms": 5116
+   "ms": 2402
   },
   {
    "tool": "llm.review[mock]",
    "status": "ok",
-   "ms": 9
+   "ms": 0
   },
   {
    "tool": "github.upsert_comment",
@@ -134,5 +134,5 @@
  "comment_id": null,
  "tokens": 325,
  "cost_usd": 0.0,
- "duration_s": 7.64
+ "duration_s": 4.3
 }

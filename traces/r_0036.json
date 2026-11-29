@@ -1,0 +1,33 @@
+{
+ "run_id": "r_0036",
+ "repo": "Daimx1214/pr-sentry-sandbox",
+ "pr": 9999,
+ "head_sha": "",
+ "started": "2026-11-29T13:18:03Z",
+ "ended": "2026-11-29T13:18:05Z",
+ "outcome": "FAILED_SAFE",
+ "saw": {},
+ "decided": [
+  {
+   "step": "error",
+   "value": "FAILED_SAFE",
+   "because": [
+    "FetchFailed: PR #9999 not found in Daimx1214/pr-sentry-sandbox"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "context.fetch",
+   "status": "error",
+   "ms": 1823,
+   "detail": "FetchFailed: PR #9999 not found in Daimx1214/pr-sentry-sandbox"
+  }
+ ],
+ "got_back": {},
+ "labels": [],
+ "comment_id": null,
+ "tokens": 0,
+ "cost_usd": 0.0,
+ "duration_s": 1.82
+}

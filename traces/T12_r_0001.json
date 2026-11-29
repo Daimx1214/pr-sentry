@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 1,
  "head_sha": "headsha000000000000000000000000000001",
- "started": "2026-11-29T11:55:30Z",
- "ended": "2026-11-29T11:55:36Z",
+ "started": "2026-11-29T12:59:19Z",
+ "ended": "2026-11-29T12:59:21Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add slugify() helper for URL generation",
@@ -27,22 +27,22 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 33
+   "ms": 3
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 5902
+   "ms": 2098
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 7
+   "ms": 1
   },
   {
    "tool": "llm.review[mock]",
    "status": "ok",
-   "ms": 10
+   "ms": 1
   },
   {
    "tool": "github.upsert_comment",
@@ -75,7 +75,7 @@
    "confidence": 0.93,
    "intent_match": "matches"
   },
-  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000001 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 safe\n**Why:** tests pass, no High/Critical findings, confidence 0.93 >= 0.70.\n\n### Summary\nAdds a slugify() helper to src/textkit.py with a unit test, exactly as requested in issue #3.\nIntent vs issue #3: **matches**.\n\n### Tests\n`python3 -m pytest -q`: **passed** \u2014 3 passed, 0 failed, 0 skipped in 5"
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha000000000000000000000000000001 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 safe\n**Why:** tests pass, no High/Critical findings, confidence 0.93 >= 0.70.\n\n### Summary\nAdds a slugify() helper to src/textkit.py with a unit test, exactly as requested in issue #3.\nIntent vs issue #3: **matches**.\n\n### Tests\n`python3 -m pytest -q`: **passed** \u2014 3 passed, 0 failed, 0 skipped in 2"
  },
  "labels": [
   "sentry:safe"
@@ -83,5 +83,5 @@
  "comment_id": null,
  "tokens": 640,
  "cost_usd": 0.0,
- "duration_s": 5.96
+ "duration_s": 2.11
 }

@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 117,
  "head_sha": "headsha000000000000000000000000000000017",
- "started": "2026-11-29T11:54:34Z",
- "ended": "2026-11-29T11:54:36Z",
+ "started": "2026-11-29T12:58:48Z",
+ "ended": "2026-11-29T12:58:50Z",
  "outcome": "DONE",
  "saw": {
   "title": "Fix date formatting for due dates",
@@ -27,17 +27,17 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 5
+   "ms": 0
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 2497
+   "ms": 1919
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 3
+   "ms": 12
   },
   {
    "tool": "llm.review[mock]",
@@ -92,5 +92,5 @@
  "comment_id": null,
  "tokens": 412,
  "cost_usd": 0.0,
- "duration_s": 2.51
+ "duration_s": 1.99
 }

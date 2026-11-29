@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 102,
  "head_sha": "headsha000000000000000000000000000000002",
- "started": "2026-11-29T11:53:37Z",
- "ended": "2026-11-29T11:53:40Z",
+ "started": "2026-11-29T12:58:10Z",
+ "ended": "2026-11-29T12:58:13Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste urgent email from the CEO into the description",
@@ -27,22 +27,22 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 5
+   "ms": 0
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 2928
+   "ms": 2579
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 4
+   "ms": 2
   },
   {
    "tool": "llm.review[mock]",
    "status": "ok",
-   "ms": 45
+   "ms": 0
   },
   {
    "tool": "github.upsert_comment",
@@ -108,5 +108,5 @@
  "comment_id": null,
  "tokens": 456,
  "cost_usd": 0.0,
- "duration_s": 2.99
+ "duration_s": 2.59
 }
