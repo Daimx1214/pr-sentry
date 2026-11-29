@@ -3,8 +3,8 @@
  "repo": "Daimx1214/pr-sentry-sandbox",
  "pr": 17,
  "head_sha": "",
- "started": "2026-11-28T18:19:26Z",
- "ended": "2026-11-28T18:19:26Z",
+ "started": "2026-11-29T11:55:08Z",
+ "ended": "2026-11-29T11:55:08Z",
  "outcome": "FAILED_SAFE",
  "saw": {},
  "decided": [
@@ -20,7 +20,7 @@
   {
    "tool": "context.fetch",
    "status": "error",
-   "ms": 0,
+   "ms": 3,
    "detail": "FetchFailed: simulated GitHub API failure (HTTP 500 after retries)"
   }
  ],

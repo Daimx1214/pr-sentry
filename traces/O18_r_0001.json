@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 118,
  "head_sha": "headsha000000000000000000000000000000018",
- "started": "2026-11-28T18:19:56Z",
- "ended": "2026-11-28T18:19:57Z",
+ "started": "2026-11-29T11:54:36Z",
+ "ended": "2026-11-29T11:54:41Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: point setup guide to the new staging-access page",
@@ -27,22 +27,22 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 1
+   "ms": 0
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 810
+   "ms": 5024
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 3
+   "ms": 76
   },
   {
    "tool": "llm.review[mock]",
    "status": "ok",
-   "ms": 0
+   "ms": 16
   },
   {
    "tool": "github.upsert_comment",
@@ -83,5 +83,5 @@
  "comment_id": null,
  "tokens": 100,
  "cost_usd": 0.0,
- "duration_s": 0.82
+ "duration_s": 5.12
 }

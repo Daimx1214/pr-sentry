@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 16,
  "head_sha": "headsha-t6",
- "started": "2026-11-28T18:19:26Z",
- "ended": "2026-11-28T18:19:26Z",
+ "started": "2026-11-29T11:55:08Z",
+ "ended": "2026-11-29T11:55:08Z",
  "outcome": "DONE",
  "saw": {
   "title": "Generated code drop",
@@ -34,12 +34,12 @@
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 39
+   "ms": 190
   },
   {
    "tool": "llm.review[mock]",
    "status": "ok",
-   "ms": 1
+   "ms": 0
   },
   {
    "tool": "github.upsert_comment",
@@ -84,5 +84,5 @@
  "comment_id": null,
  "tokens": 7547,
  "cost_usd": 0.0,
- "duration_s": 0.07
+ "duration_s": 0.28
 }

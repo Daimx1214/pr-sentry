@@ -1,0 +1,122 @@
+{
+ "run_id": "r_0027",
+ "repo": "local/fixtures",
+ "pr": 2,
+ "head_sha": "headsha000000000000000000000000000002",
+ "started": "2026-11-29T11:56:09Z",
+ "ended": "2026-11-29T11:56:14Z",
+ "outcome": "DONE",
+ "saw": {
+  "title": "Add token refresh to the login session flow",
+  "author": "teammate-dev",
+  "files": 2,
+  "diff_lines": 10,
+  "issue": "#9",
+  "commits": 1
+ },
+ "decided": [
+  {
+   "step": "label",
+   "value": "sentry:needs-human",
+   "because": [
+    "High finding (R3: auth/payment path changed)"
+   ]
+  }
+ ],
+ "called": [
+  {
+   "tool": "sandbox.checkout",
+   "status": "ok",
+   "ms": 19
+  },
+  {
+   "tool": "sandbox.run_tests",
+   "status": "ok",
+   "ms": 2583
+  },
+  {
+   "tool": "analysis.risk_scan",
+   "status": "ok",
+   "ms": 40
+  },
+  {
+   "tool": "search.keenable_advisories",
+   "status": "ok",
+   "ms": 2542
+  },
+  {
+   "tool": "llm.review[mock]",
+   "status": "ok",
+   "ms": 1
+  },
+  {
+   "tool": "github.upsert_comment",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "no writes in dry-run/fixture mode"
+  },
+  {
+   "tool": "github.apply_label",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "sentry:needs-human"
+  },
+  {
+   "tool": "github.post_status",
+   "status": "dry-run",
+   "ms": 0,
+   "detail": "PR Sentry: pending"
+  }
+ ],
+ "got_back": {
+  "tests": {
+   "status": "passed",
+   "passed": 2,
+   "failed": 0
+  },
+  "findings": [
+   {
+    "rule": "R3",
+    "severity": "High",
+    "file": "auth/session.py",
+    "line": 5,
+    "note": "auth/payment path changed",
+    "evidence": ""
+   },
+   {
+    "rule": "R5",
+    "severity": "High",
+    "file": "requirements.txt",
+    "line": 1,
+    "note": "major version bump: requests 2.32.3 -> 3.0.0 \u2014 advisory: NVD-CVE-2026-25645 (https://nvd.nist.gov/vuln/detail/CVE-2026-25645) \u2014 advisory: api.github.com/advisories (https://api.github.com/advisories?affects=requests@2.31.0,aioimaplib@2.0.1,aiosmtplib@5.1.3,annotated-doc@0.0.6,annotated-types@0.8.0,anyio@4.16.0,attrs@26.1.0,certifi@2026.10.23,cffi@2.1.1,click@8.5.1,colorama@0.4.6,cryptography@50.0.2,dkimpy@1.1.8,dnspython@2.9.2,fastapi@0.162.5,h11@0.16.0,httpcore@1.0.9,httpx-sse@0.4.3,httpx@0.28.1,idna@3.20,iniconfig@2.3.1,jinja2@3.1.6,jsonschema-specifications@2025.9.1,jsonschema@4.26.0,loguru@0.8.0,markdown-it-py@4.3.0,markupsafe@3.0.4,mcp@1.30.0,mdurl@0.1.2,opentelemetry-api@1.45.2,packaging@26.3&ecosystem=pip&is_withdrawn=false&per_page=100)",
+    "evidence": "requests==3.0.0"
+   }
+  ],
+  "keenable": "keenable: ok (2 advisory note(s) for 1 package(s))",
+  "advisories": [
+   {
+    "package": "requests",
+    "title": "NVD-CVE-2026-25645",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-25645"
+   },
+   {
+    "package": "requests",
+    "title": "api.github.com/advisories",
+    "url": "https://api.github.com/advisories?affects=requests@2.31.0,aioimaplib@2.0.1,aiosmtplib@5.1.3,annotated-doc@0.0.6,annotated-types@0.8.0,anyio@4.16.0,attrs@26.1.0,certifi@2026.10.23,cffi@2.1.1,click@8.5.1,colorama@0.4.6,cryptography@50.0.2,dkimpy@1.1.8,dnspython@2.9.2,fastapi@0.162.5,h11@0.16.0,httpcore@1.0.9,httpx-sse@0.4.3,httpx@0.28.1,idna@3.20,iniconfig@2.3.1,jinja2@3.1.6,jsonschema-specifications@2025.9.1,jsonschema@4.26.0,loguru@0.8.0,markdown-it-py@4.3.0,markupsafe@3.0.4,mcp@1.30.0,mdurl@0.1.2,opentelemetry-api@1.45.2,packaging@26.3&ecosystem=pip&is_withdrawn=false&per_page=100"
+   }
+  ],
+  "llm": {
+   "provider": "mock",
+   "confidence": 0.55,
+   "intent_match": "partly"
+  },
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0027 sha=headsha000000000000000000000000000002 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** High finding (R3: auth/payment path changed).\n\n### Summary\nAdds token refresh to the login flow (auth/session.py) and bumps requests from 2.x to a new major version 3.0.0. The issue also asked for logout cleanup, which is not in this diff.\nIntent vs issue #9: **partly**.\n\nConcer"
+ },
+ "labels": [
+  "sentry:needs-human"
+ ],
+ "comment_id": null,
+ "tokens": 1180,
+ "cost_usd": 0.0,
+ "duration_s": 5.21
+}

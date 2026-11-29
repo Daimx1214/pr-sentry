@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 106,
  "head_sha": "headsha000000000000000000000000000000006",
- "started": "2026-11-28T18:19:45Z",
- "ended": "2026-11-28T18:19:46Z",
+ "started": "2026-11-29T11:53:47Z",
+ "ended": "2026-11-29T11:53:51Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add November bank export (data file)",
@@ -34,17 +34,17 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 1
+   "ms": 4
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 841
+   "ms": 3221
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 3
+   "ms": 45
   },
   {
    "tool": "llm.review[mock]",
@@ -131,5 +131,5 @@
  "comment_id": null,
  "tokens": 210,
  "cost_usd": 0.0,
- "duration_s": 0.85
+ "duration_s": 3.28
 }

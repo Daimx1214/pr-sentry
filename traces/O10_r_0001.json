@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 110,
  "head_sha": "headsha000000000000000000000000000000010",
- "started": "2026-11-28T18:19:48Z",
- "ended": "2026-11-28T18:19:49Z",
+ "started": "2026-11-29T11:53:58Z",
+ "ended": "2026-11-29T11:54:05Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add thesis reading-list export (data file)",
@@ -34,17 +34,17 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 0
+   "ms": 27
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 739
+   "ms": 6774
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 2
+   "ms": 12
   },
   {
    "tool": "llm.review[mock]",
@@ -123,5 +123,5 @@
  "comment_id": null,
  "tokens": 253,
  "cost_usd": 0.0,
- "duration_s": 0.75
+ "duration_s": 6.83
 }

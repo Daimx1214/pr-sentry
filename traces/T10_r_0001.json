@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 20,
  "head_sha": "headsha-t10",
- "started": "2026-11-28T18:19:29Z",
- "ended": "2026-11-28T18:19:32Z",
+ "started": "2026-11-29T11:55:21Z",
+ "ended": "2026-11-29T11:55:25Z",
  "outcome": "DONE",
  "saw": {
   "title": "Add helper",
@@ -27,12 +27,12 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 1
+   "ms": 5
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 3008
+   "ms": 3125
   },
   {
    "tool": "analysis.risk_scan",
@@ -75,7 +75,7 @@
    "confidence": 0.9,
    "intent_match": "unknown"
   },
-  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha-t10 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** tests timeout.\n\n### Summary\nSmall helper addition.\n\n### Tests\n`python3 -c \"import time; time.sleep(30)\"`: **timeout** \u2014 0 passed, 0 failed, 0 skipped in 3.01s\n- Probable cause (hypothesis): Probable cause (hypothesis): the change in this PR likely broke the behaviour asserted by the failing tests. Compar"
+  "comment_preview": "<!-- pr-sentry:v1 run=r_0001 sha=headsha-t10 -->\n## \ud83d\udef0\ufe0f PR Sentry review \u00b7 needs-human\n**Why:** tests timeout.\n\n### Summary\nSmall helper addition.\n\n### Tests\n`python3 -c \"import time; time.sleep(30)\"`: **timeout** \u2014 0 passed, 0 failed, 0 skipped in 3.13s\n- Probable cause (hypothesis): Probable cause (hypothesis): the change in this PR likely broke the behaviour asserted by the failing tests. Compar"
  },
  "labels": [
   "sentry:needs-human"
@@ -83,5 +83,5 @@
  "comment_id": null,
  "tokens": 320,
  "cost_usd": 0.0,
- "duration_s": 3.01
+ "duration_s": 3.27
 }

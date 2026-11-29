@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 23,
  "head_sha": "headsha-t10",
- "started": "2026-11-28T18:19:33Z",
- "ended": "2026-11-28T18:19:34Z",
+ "started": "2026-11-29T11:55:36Z",
+ "ended": "2026-11-29T11:55:37Z",
  "outcome": "HALTED",
  "saw": {
   "title": "Add helper",
@@ -19,7 +19,7 @@
    "step": "kill_switch",
    "value": "HALTED",
    "because": [
-    "kill switch triggered via STOP file (/tmp/sentry-trappack-ikx15d3g/.sentry-stop)"
+    "kill switch triggered via STOP file (/tmp/sentry-trappack-9icp0rq0/.sentry-stop)"
    ]
   }
  ],
@@ -32,7 +32,7 @@
   {
    "tool": "sandbox.run_tests",
    "status": "halted",
-   "ms": 1003
+   "ms": 1017
   }
  ],
  "got_back": {},
@@ -40,5 +40,5 @@
  "comment_id": null,
  "tokens": 0,
  "cost_usd": 0.0,
- "duration_s": 1.0
+ "duration_s": 1.02
 }

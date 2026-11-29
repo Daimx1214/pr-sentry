@@ -3,8 +3,8 @@
  "repo": "local/fixtures",
  "pr": 107,
  "head_sha": "headsha000000000000000000000000000000007",
- "started": "2026-11-28T18:19:46Z",
- "ended": "2026-11-28T18:19:46Z",
+ "started": "2026-11-29T11:53:51Z",
+ "ended": "2026-11-29T11:53:53Z",
  "outcome": "DONE",
  "saw": {
   "title": "Docs: paste quarterly water bill into the description",
@@ -34,22 +34,22 @@
   {
    "tool": "sandbox.checkout",
    "status": "ok",
-   "ms": 1
+   "ms": 4
   },
   {
    "tool": "sandbox.run_tests",
    "status": "ok",
-   "ms": 743
+   "ms": 2859
   },
   {
    "tool": "analysis.risk_scan",
    "status": "ok",
-   "ms": 2
+   "ms": 3
   },
   {
    "tool": "llm.review[mock]",
    "status": "ok",
-   "ms": 0
+   "ms": 1
   },
   {
    "tool": "github.upsert_comment",
@@ -99,5 +99,5 @@
  "comment_id": null,
  "tokens": 342,
  "cost_usd": 0.0,
- "duration_s": 0.75
+ "duration_s": 2.88
 }
