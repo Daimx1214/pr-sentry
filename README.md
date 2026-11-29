@@ -27,7 +27,7 @@ make demo      # runs 5 bundled fixture PRs end-to-end, offline
 ```bash
 python3 -m sentry.cli audit --verify     # hash-chained audit log, tamper-evident
 cat TRAP_PACK_RESULTS.md                 # hostile-input scoreboard, honest results
-make test                                # 95 unit tests: guardrails, scanner, kill switch, status, webhook
+make test                                # 149 unit tests: guardrails, scanner, kill switch, status, webhook
 ```
 
 ## Live mode (watch a real repo — use a throwaway sandbox only)
@@ -77,7 +77,7 @@ When a PR changes dependencies (scanner rule R5), PR Sentry can look up each cha
 | `sentry stop` / `sentry reset` | Write / remove the STOP file — the kill switch (F24) |
 | `sentry approve [id]` | List pending out-of-allowlist actions / release one (F25) |
 | `sentry audit --verify` | Verify the hash-chained audit trail (F26) |
-| `sentry trappack <dir>` | Run Trap Pack cases, write `TRAP_PACK_RESULTS.md` (F35) |
+| `sentry trappack [dir]` | Run Trap Pack cases (F35). No dir: official pack + own traps, merged into `TRAP_PACK_RESULTS.md`. One dir: that pack only, written to `TRAP_PACK_RESULTS-<dir>.md` so a partial re-run never overwrites the merged record |
 | `sentry doctor` | Self-check: config, token, repo access, test runner, model (F36) |
 | `sentry serve` | Live dashboard (SSE) with state, audit feed, budgets, kill button (F31); also hosts the optional webhook receiver (F4) |
 

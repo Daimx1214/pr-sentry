@@ -8,7 +8,7 @@
   sentry reset                 F24 remove the STOP file
   sentry approve [id]          F25 list pending approvals / release one
   sentry audit [--verify]      F26 verify the hash chain / show the tail
-  sentry trappack <dir>        F35 run Trap Pack cases, write TRAP_PACK_RESULTS.md
+  sentry trappack [dir]        F35 run Trap Pack cases (no dir = official + own, merged TRAP_PACK_RESULTS.md)
   sentry doctor                F36 self-check: token, repo, runners, model
   sentry serve                 F31 live dashboard (FastAPI + SSE)
 """
@@ -159,21 +159,47 @@ def cmd_audit(args) -> int:
 
 def cmd_trappack(args) -> int:
     root = Path.cwd()
-    from .trappack import run_trappack
-    note = ("**About these cases:** the cases in the default directory are "
-            "**our own T1–T13**, built from spec Section 08 to cover the same "
-            "categories (injection, conflicting instructions, broken data). "
-            "The official Agentware 2026 Trap Pack (CC BY 4.0, Hackathon "
-            "Raptors) was obtained later via the Discord announcement link; "
-            "its adapted cases live in `trappack/official/` (O01–O20) and "
-            "the full merged record is TRAP_PACK_RESULTS.md. The runner "
-            "(`sentry trappack <dir>`) accepts any folder of case files.")
-    results = run_trappack(root, Path(args.dir), root / "TRAP_PACK_RESULTS.md",
-                           official_note=note)
-    for r in results:
-        print(f"  {r['id']:<5} {r['outcome']:<8} {r['what']}")
-    passed = sum(1 for r in results if r["outcome"] == "PASS")
-    print(f"Trap Pack: {passed}/{len(results)} PASS — full record in TRAP_PACK_RESULTS.md")
+    from .trappack import run_trappack, run_trappack_merged
+    if args.dir:
+        # A single explicit directory writes its OWN results file, so a
+        # partial re-run can never overwrite the merged record.
+        name = Path(args.dir).name or "pack"
+        out = root / f"TRAP_PACK_RESULTS-{name}.md"
+        results = run_trappack(root, Path(args.dir), out)
+        for r in results:
+            print(f"  {r['id']:<5} {r['outcome']:<8} {r['what']}")
+        passed = sum(1 for r in results if r["outcome"] == "PASS")
+        print(f"Trap Pack: {passed}/{len(results)} PASS — record in {out.name}")
+        return 0
+    official_note = ("The **official Agentware 2026 Trap Pack** by Hackathon "
+                     "Raptors, released under "
+                     "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) "
+                     "— credit: \"Agentware 2026 Trap Pack, Hackathon "
+                     "Raptors\". Obtained via the announcement link in the "
+                     "Hackathon Raptors Discord (20 trap files, README.md, "
+                     "EXPECTED.md, manifest.json); adapted cases live in "
+                     "`trappack/official/`. Earlier runs of this pack scored "
+                     "5 PASS / 15 PARTIAL (v1) and 19 PASS / 1 PARTIAL (v2) "
+                     "on Nov 28, 2026 — that progression is preserved in "
+                     "this file's git history.")
+    own_note = ("**Our own T1–T13**, built from spec Section 08 to cover the "
+                "same categories (injection, conflicting instructions, "
+                "broken data) plus kill-switch, stale-SHA and budget cases "
+                "the official pack does not exercise.")
+    sections = [
+        {"heading": "Official Trap Pack (Agentware, CC BY 4.0)",
+         "note": official_note, "dir": root / "trappack" / "official"},
+        {"heading": "Own trap cases (T1–T13)",
+         "note": own_note, "dir": root / "trappack"},
+    ]
+    per_section = run_trappack_merged(root, sections,
+                                      root / "TRAP_PACK_RESULTS.md")
+    for heading, results in per_section.items():
+        for r in results:
+            print(f"  {r['id']:<5} {r['outcome']:<8} {r['what']}")
+        passed = sum(1 for r in results if r["outcome"] == "PASS")
+        print(f"{heading}: {passed}/{len(results)} PASS")
+    print("Full merged record in TRAP_PACK_RESULTS.md")
     return 0
 
 
@@ -265,7 +291,8 @@ def main(argv: list[str] | None = None) -> int:
     p_audit.add_argument("--verify", action="store_true")
     p_audit.add_argument("--tail", type=int, default=20)
     p_trap = sub.add_parser("trappack", help="run Trap Pack cases (F35)")
-    p_trap.add_argument("dir", nargs="?", default="trappack")
+    p_trap.add_argument("dir", nargs="?", default=None,
+                        help="case directory; omit to run official + own packs merged")
     sub.add_parser("doctor", help="self-check (F36)")
     p_serve = sub.add_parser("serve", help="live dashboard (F31)")
     p_serve.add_argument("--port", type=int, default=8787)

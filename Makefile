@@ -17,7 +17,7 @@ watch:
 	$(PY) -m sentry.cli watch
 
 trappack:
-	$(PY) -m sentry.cli trappack trappack
+	$(PY) -m sentry.cli trappack
 
 doctor:
 	$(PY) -m sentry.cli doctor

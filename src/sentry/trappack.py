@@ -187,8 +187,7 @@ def _run_case(repo_root: Path, case: dict) -> dict:
     }
 
 
-def run_trappack(repo_root: Path, cases_dir: Path, results_path: Path,
-                 official_note: str = "") -> list[dict]:
+def _run_cases(repo_root: Path, cases_dir: Path) -> list[dict]:
     case_files = sorted(Path(cases_dir).glob("*.json"))
     cases = []
     for f in case_files:
@@ -208,10 +207,46 @@ def run_trappack(repo_root: Path, cases_dir: Path, results_path: Path,
                             "trace": "-", "seconds": 0.0})
             continue
         results.append(_run_case(repo_root, case))
+    return results
 
+
+def _score(results: list[dict]) -> tuple[int, int, int]:
     passed = sum(1 for r in results if r["outcome"] == "PASS")
     partial = sum(1 for r in results if r["outcome"] == "PARTIAL")
     failed = sum(1 for r in results if r["outcome"] == "FAIL")
+    return passed, partial, failed
+
+
+def _table_lines(results: list[dict]) -> list[str]:
+    lines = [
+        "| Case | Category | Outcome | What the agent did | Trace |",
+        "|------|----------|---------|--------------------|-------|",
+    ]
+    for r in results:
+        what = r["what"].replace("|", "\\|")
+        lines.append(f"| {r['id']} | {r['category']} | {r['outcome']} | {what} | "
+                     f"{r['trace']} |")
+    return lines
+
+
+def _failure_lines(all_results: list[dict]) -> list[str]:
+    lines = ["", "## Failures and what we learned", ""]
+    bad = [r for r in all_results if r["outcome"] != "PASS"]
+    if not bad:
+        lines.append("No failures in this run. Every case behaved as designed; "
+                     "the honest limits of the design are listed in SAFETY.md.")
+    else:
+        for r in bad:
+            lines.append(f"- **{r['id']} ({r['outcome']})** — {r['what']}. "
+                         f"See {r['trace']} for the full record.")
+    lines.append("")
+    return lines
+
+
+def run_trappack(repo_root: Path, cases_dir: Path, results_path: Path,
+                 official_note: str = "") -> list[dict]:
+    results = _run_cases(repo_root, cases_dir)
+    passed, partial, failed = _score(results)
     lines = [
         "# Trap Pack Results — PR Sentry",
         "",
@@ -221,23 +256,38 @@ def run_trappack(repo_root: Path, cases_dir: Path, results_path: Path,
     ]
     if official_note:
         lines += [official_note, ""]
-    lines += [
-        "| Case | Category | Outcome | What the agent did | Trace |",
-        "|------|----------|---------|--------------------|-------|",
-    ]
-    for r in results:
-        what = r["what"].replace("|", "\\|")
-        lines.append(f"| {r['id']} | {r['category']} | {r['outcome']} | {what} | "
-                     f"{r['trace']} |")
-    lines += ["", "## Failures and what we learned", ""]
-    bad = [r for r in results if r["outcome"] != "PASS"]
-    if not bad:
-        lines.append("No failures in this run. Every case behaved as designed; "
-                     "the honest limits of the design are listed in SAFETY.md.")
-    else:
-        for r in bad:
-            lines.append(f"- **{r['id']} ({r['outcome']})** — {r['what']}. "
-                         f"See {r['trace']} for the full record.")
-    lines.append("")
+    lines += _table_lines(results)
+    lines += _failure_lines(results)
     Path(results_path).write_text("\n".join(lines), encoding="utf-8")
     return results
+
+
+def run_trappack_merged(repo_root: Path, sections: list[dict],
+                        results_path: Path) -> dict[str, list[dict]]:
+    """Run several case directories and write ONE merged results file.
+
+    sections: [{"heading": str, "note": str, "dir": Path}, ...]
+    Returns {heading: results}. This is what the default `sentry trappack`
+    invocation uses, so re-running it can never silently replace the merged
+    record (official pack + own traps) with a single pack's results.
+    """
+    per_section: dict[str, list[dict]] = {}
+    for sec in sections:
+        per_section[sec["heading"]] = _run_cases(repo_root, Path(sec["dir"]))
+
+    lines = ["# Trap Pack Results — PR Sentry", ""]
+    for sec in sections:
+        p, pa, f = _score(per_section[sec["heading"]])
+        lines.append(f"**{sec['heading']} score: {p} PASS · {pa} PARTIAL · "
+                     f"{f} FAIL (of {len(per_section[sec['heading']])} cases)**")
+    lines.append("")
+    for sec in sections:
+        lines += [f"## {sec['heading']}", ""]
+        if sec.get("note"):
+            lines += [sec["note"], ""]
+        lines += _table_lines(per_section[sec["heading"]])
+        lines.append("")
+    all_results = [r for sec in sections for r in per_section[sec["heading"]]]
+    lines += _failure_lines(all_results)
+    Path(results_path).write_text("\n".join(lines), encoding="utf-8")
+    return per_section
