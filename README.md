@@ -27,7 +27,7 @@ make demo      # runs 5 bundled fixture PRs end-to-end, offline
 ```bash
 python3 -m sentry.cli audit --verify     # hash-chained audit log, tamper-evident
 cat TRAP_PACK_RESULTS.md                 # hostile-input scoreboard, honest results
-make test                                # 149 unit tests: guardrails, scanner, kill switch, status, webhook
+make test                                # 151 unit tests: guardrails, scanner, kill switch, status, webhook
 ```
 
 ## Live mode (watch a real repo — use a throwaway sandbox only)

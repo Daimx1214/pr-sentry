@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import time
+import uuid
 from pathlib import Path
 
 
@@ -33,7 +34,10 @@ ALLOWLIST_ONLY = {"autofix_push"}
 
 def write_pending(approvals_dir: Path, action: str, args: dict, run: str) -> str:
     approvals_dir.mkdir(parents=True, exist_ok=True)
-    approval_id = f"a_{int(time.time())}_{action}"
+    # The id must be unique per queued item: a second-resolution timestamp
+    # alone lets two calls in the same second collide, and the newer pending
+    # record would silently overwrite an already-approved one.
+    approval_id = f"a_{int(time.time())}_{action}_{uuid.uuid4().hex[:8]}"
     record = {
         "id": approval_id,
         "action": action,
@@ -69,8 +73,16 @@ def approve(approvals_dir: Path, approval_id: str) -> bool:
     return True
 
 
-def is_approved(approvals_dir: Path, action: str) -> bool:
-    """True if a human approved this action (one-shot release)."""
+def _normalised(args: dict | None) -> str:
+    return json.dumps(args or {}, sort_keys=True, default=str)
+
+
+def is_approved(approvals_dir: Path, action: str, args: dict | None = None) -> bool:
+    """True if a human approved this exact call (one-shot release).
+
+    The release is bound to the queued record's args: approving one queued
+    call must never silently release a *different* call of the same action.
+    """
     if not approvals_dir.exists():
         return False
     for f in sorted(approvals_dir.glob("*.json")):
@@ -79,6 +91,8 @@ def is_approved(approvals_dir: Path, action: str) -> bool:
         except (json.JSONDecodeError, OSError):
             continue
         if rec.get("action") == action and rec.get("status") == "approved":
+            if args is not None and _normalised(rec.get("args")) != _normalised(args):
+                continue
             rec["status"] = "consumed"
             f.write_text(json.dumps(rec, indent=1), encoding="utf-8")
             return True

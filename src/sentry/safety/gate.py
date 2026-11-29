@@ -70,7 +70,7 @@ class Gate:
                               verdict="denied", result="on denylist; blocked in code")
             raise Denied(action)
         if verdict == "approval":
-            if allow_mod.is_approved(self.cfg.approvals_dir, action):
+            if allow_mod.is_approved(self.cfg.approvals_dir, action, args):
                 return  # one-shot human release
             approval_id = allow_mod.write_pending(self.cfg.approvals_dir, action, args, self.run)
             self.audit.append(self.run, self.state, "agent", action, args,

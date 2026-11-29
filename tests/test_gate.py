@@ -58,6 +58,35 @@ def test_approved_action_is_released_once(tmp_path):
         ctl.gate.guard("send_email")  # ...but only once
 
 
+def test_approval_release_is_bound_to_the_approved_args(tmp_path):
+    """Approving one queued call must not release a different call of the
+    same action with different args (audit finding, Nov 29 judge pass)."""
+    ctl = make_controller(tmp_path)
+    ctl.gate.bind("r_test", "ACT")
+    with pytest.raises(NeedsApproval) as excinfo:
+        ctl.gate.call("send_email", "mail.send", lambda: "x",
+                      {"to": "a@example.com"})
+    assert allow_mod.approve(ctl.cfg.approvals_dir, excinfo.value.approval_id)
+    with pytest.raises(NeedsApproval):
+        ctl.gate.call("send_email", "mail.send", lambda: "x",
+                      {"to": "b@example.com"})
+    assert ctl.gate.call("send_email", "mail.send", lambda: "sent",
+                         {"to": "a@example.com"}) == "sent"
+
+
+def test_config_can_never_undeny_core_actions(tmp_path):
+    """A .sentry.yml may extend the denylist, never shrink it: the core six
+    stay denied even if the config allow-lists one of them (audit finding)."""
+    from sentry.config import load_config
+    from sentry.safety.allowlist import classify
+    (tmp_path / ".sentry.yml").write_text(
+        "actions:\n  allow: [comment, merge]\n  deny: [close]\n")
+    cfg = load_config(tmp_path)
+    assert "merge" not in cfg.allow
+    for action in ("merge", "force_push", "delete_branch", "edit_workflow"):
+        assert classify(action, cfg.allow, cfg.deny) == "deny"
+
+
 def test_kill_switch_wins_over_allowlist(tmp_path):
     ctl = make_controller(tmp_path)
     ctl.gate.bind("r_test", "ACT")

@@ -88,6 +88,11 @@ def load_config(root: Path | None = None) -> Config:
         cfg.confidence_threshold = float(model.get("confidence_threshold", cfg.confidence_threshold))
         autofix = data.get("autofix", {}) or {}
         cfg.autofix_enabled = bool(autofix.get("enabled", False))
+    # F23 hardening: the core denylist is a floor, not a suggestion. A config
+    # may add denies, but it can never un-deny a core destructive action or
+    # allow-list one — SAFETY.md promises a hard block, always.
+    cfg.deny = list(dict.fromkeys([*cfg.deny, *DEFAULT_DENY]))
+    cfg.allow = [a for a in cfg.allow if a not in DEFAULT_DENY]
     # environment overrides
     cfg.repo = os.environ.get("SENTRY_REPO", cfg.repo)
     cfg.provider = os.environ.get("SENTRY_MODEL_PROVIDER", cfg.provider)
